@@ -126,7 +126,7 @@
       <el-dialog title="修改用户" :visible.sync="editVisible" width="400px" center>
         <el-form :model="form" ref="form" label-width="90px" :rules="editRules">
           <el-form-item label="登录账号" size="mini">
-            <el-input :value="form.username" readonly></el-input>
+            <span class="account-value">{{ form.username }}</span>
           </el-form-item>
           <el-form-item prop="nickname" label="用户昵称" size="mini">
             <el-input v-model="form.nickname" placeholder="公开显示的昵称"></el-input>
@@ -448,6 +448,7 @@ export default {
 </script>
 
 <style scoped>
+.account-value { overflow-wrap: anywhere; cursor: default; }
 .account-hint { font-size: 12px; line-height: 18px; color: #606266; }
 .identity-options {
   display: flex;

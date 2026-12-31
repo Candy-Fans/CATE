@@ -47,6 +47,11 @@ export const loginIn = (params) => post(`/consumer/login`, params)
 export const getPublicUserInfo = (id) => get(`/consumer/publicInfo?id=${id}`)
 //更新用户信息
 export const updateUserMsg = (params) => post(`/consumer/update`, params)
+export const updateAvatar = (id, file) => {
+  const data = new FormData()
+  data.append('file', file)
+  return post(`/consumer/updateConsumerPic?id=${id}`, data)
+}
 //退出登录
 export  const  logout = ()=>post(`/consumer/logout`)
 
