@@ -30,10 +30,10 @@ mkdir -p "$LOG_DIR"
 
 port_in_use() { lsof -nP -iTCP:"$1" -sTCP:LISTEN >/dev/null 2>&1; }
 
-# 避免误用旧进程或旧库；仅在独立的本机演示库中首次初始化。
+# 启动前检查应用端口，避免与其他服务冲突。
 for port in 8888 8081 "$MANAGE_PORT"; do
   if port_in_use "$port"; then
-    echo "端口 $port 已被占用，请先确认原服务并手动停止，未启动新版。" >&2
+    echo "端口 $port 已被占用，请先检查占用该端口的服务。" >&2
     exit 1
   fi
 done
@@ -54,13 +54,6 @@ schema=$(db -Nse "SELECT SCHEMA_NAME FROM information_schema.SCHEMATA WHERE SCHE
 if [ -z "$schema" ]; then
   db -e 'CREATE DATABASE cate_demo_v112 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci'
   db cate_demo_v112 < "$ROOT/sql/cate.sql"
-else
-  # 已有库不重复导入。只对具有 1.1.2 统一账号结构且缺少非空昵称的库补迁移。
-  db cate_demo_v112 -e 'SELECT avatar FROM consumer LIMIT 0; SELECT canteen_code FROM food_window LIMIT 0; SELECT user_id FROM user_role LIMIT 0;'
-  nullable=$(db cate_demo_v112 -Nse "SELECT is_nullable FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='consumer' AND column_name='nickname'")
-  if [ "$nullable" != NO ]; then
-    db cate_demo_v112 < "$ROOT/sql/migrations/V1.1.3__add_nickname.sql"
-  fi
 fi
 db cate_demo_v112 -e 'SELECT avatar, nickname FROM consumer LIMIT 0; SELECT canteen_code FROM food_window LIMIT 0; SELECT user_id FROM user_role LIMIT 0;'
 

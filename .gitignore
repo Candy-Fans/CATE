@@ -37,7 +37,6 @@ docs/superpowers/
 # Local dumps and credentials
 *.sql
 !/sql/cate.sql
-!/sql/migrations/V*__*.sql
 *.sql.gz
 *.sql.bak
 *.pem

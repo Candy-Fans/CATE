@@ -26,30 +26,20 @@ cd ../..
 ./scripts/stop-local.sh
 ```
 
-脚本只在库不存在时建库并导入 `sql/cate.sql`，需要相应建库权限。已有 1.1.2 库在启动时会补做昵称迁移，请先备份并停止其他写入。已有 1.1.3 库只检查结构。运行日志写入根目录 `logs/`，停止脚本不会关闭 MySQL 或 Docker。
+数据库不存在时，脚本会创建数据库并导入 [sql/cate.sql](../sql/cate.sql)，需要相应的建库权限。数据库已存在时，脚本只检查必要的表和字段，不重复导入。运行日志写入根目录 `logs/`，停止脚本不会关闭 MySQL 或 Docker。
 
 ## 方式二：手动启动
 
-### 1. 初始化或升级数据库
+### 1. 初始化数据库
 
-启动 MySQL，在仓库根目录运行 `mysql --default-character-set=utf8mb4 -u root -p`。根据现有库状态选择**一个**操作：
-
-**全新安装**：仅对不存在的库执行以下命令；若建库报错，先确认原库情况，不要继续导入。
+首次运行时，启动 MySQL，在仓库根目录执行 `mysql --default-character-set=utf8mb4 -u root -p`。登录后依次执行以下命令。仅向新建的空库导入一次；如果建库失败，请先检查原因，不要继续导入。
 
 ```sql
 CREATE DATABASE cate_demo_v112 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
 USE cate_demo_v112;
 SOURCE sql/cate.sql;
+EXIT;
 ```
-
-**已有 1.1.2 库**：备份并停止写入后，只执行以下命令：
-
-```sql
-USE cate_demo_v112;
-SOURCE sql/migrations/V1.1.3__add_nickname.sql;
-```
-
-**已有 1.1.3 或 1.1.4 库**：跳过导入。执行 `SHOW COLUMNS FROM cate_demo_v112.consumer;` 可确认存在 `avatar` 和 `nickname`。用 `EXIT;` 退出 MySQL。
 
 ### 2. 设置后端环境变量
 
@@ -117,10 +107,6 @@ npm run dev
 | 后端与 Druid 监控 | <http://localhost:8888/>、<http://localhost:8888/druid/> |
 
 端口被占用时先检查是否已有 Docker 或开发进程在运行。登录与页面跳转请始终使用同一个域名和端口，避免浏览器将两个前端视为不同来源。
-
-## 维护数据库脚本
-
-变更表结构时，同时更新新库的 `sql/cate.sql` 和已有库的 `sql/migrations/V版本号__说明.sql`。例如 `V1.1.3__add_nickname.sql`。两条路径应得到相同的表结构；已有库的脚本不应覆盖用户数据。迁移由维护者按版本顺序执行，不会在 Docker 每次启动时自动运行。其他 SQL 文件默认不纳入 Git，避免将数据库导出文件误提交。
 
 ## 构建与回归测试
 

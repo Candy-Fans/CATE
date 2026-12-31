@@ -1,5 +1,4 @@
--- CATE 1.1.4: import once into a NEW, empty cate_demo_v112 database.
--- Includes nickname and seed data. Do not apply migrations after this file.
+-- CATE: import the schema and demo data once into an empty database.
 USE `cate_demo_v112`;
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
