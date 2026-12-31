@@ -52,7 +52,7 @@
       <el-col :span="12">
         <h3 class="mgb20">美食合集类型分布</h3>
         <div style="background-color:white">
-          <ve-histogram :data="foodStyle"></ve-histogram>
+          <ve-histogram :data="foodStyle" :extend="countAxis"></ve-histogram>
         </div>
       </el-col>
     </el-row>
@@ -92,9 +92,7 @@ export default {
       options: {
         color: ['#87cefa', '#ffc0cb']
       },
-      options1: {
-        color: ['yellow']
-      },
+      countAxis: {yAxis: {min: 0, minInterval: 1}},
       foodStyle: {           //按美食合集风格分类
         columns: ['类别', '总数'],
         rows: [
