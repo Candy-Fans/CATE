@@ -41,7 +41,6 @@ docker compose up --build -d --wait
 
 使用 JDK 8、Maven 3、MySQL 8.0、Node.js 14 和 npm 6。后端为 Spring Boot 2.3.7、MyBatis、Druid 和 Sa-Token；两个前端均使用 Vue 2、Vue Router、Vuex、Element UI 和 Webpack 3。
 
-- **macOS 辅助脚本**：安装依赖并配置根目录 `.env.local` 后，执行 `./scripts/start-local.sh`，停止应用执行 `./scripts/stop-local.sh`。脚本不负责停止 MySQL 或 Docker。
 - **手动运行**：按 [本机开发与测试](docs/DEVELOPMENT.md) 创建空库，导入 [sql/cate.sql](sql/cate.sql)，设置环境变量后分别启动后端和两个前端。管理端开发服务器端口 `8090` 仅供用户端代理。
 - **Docker**：端口配置、服务日志与数据持久化见 [Docker 部署](docs/DOCKER.md)。
 
@@ -57,13 +56,12 @@ CATE/
 ├── sql/
 │   └── cate.sql          # 数据库表结构和演示数据
 ├── deploy/               # Dockerfile、Nginx 和构建配置
-├── scripts/              # 本机启动和停止脚本
 ├── docs/                 # 开发、部署文档和截图
 └── compose.yaml          # 从源码构建的同源部署
 ```
 
 ## 数据与安全
 
-请勿提交真实凭据、数据库备份和用户上传文件。`.env.example` 和 `.env.docker.example` 仅作模板；本机配置使用 `.env.local`，Docker 配置使用 `.env`。演示密码和示例密钥不可用于生产。图片验证码不能替代请求限流。
+请勿提交真实凭据、数据库备份和用户上传文件。`.env.example` 和 `.env.docker.example` 仅作模板；本机开发通过环境变量配置，Docker 部署使用 `.env`。演示密码和示例密钥不可用于生产。图片验证码不能替代请求限流。
 
 本仓库用于个人学习、实践和持续改进。项目部分内容基于网络教程和其他示例代码，仅供个人参考学习。

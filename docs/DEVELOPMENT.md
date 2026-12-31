@@ -16,19 +16,8 @@ cd ../..
 
 用户端依赖旧版 `node-sass`。如果本机平台没有适配的预编译包或旧 npm 镜像不可用，可直接使用 Docker 构建。Docker 在构建副本中处理旧镜像地址，不改仓库中的锁文件。
 
-## 方式一：macOS 辅助脚本
 
-检查 [启动脚本](../scripts/start-local.sh) 开头的 JDK、Maven、Node 和 Homebrew MySQL 路径是否匹配本机。首次运行将 [.env.example](../.env.example) 复制为根目录 `.env.local`，填写凭据；已有文件不要覆盖。每行按 `变量名=值` 填写，不加引号，终端环境变量优先。脚本固定连接 `localhost:3306/cate_demo_v112`，不读取 `CATE_DB_URL`。
-
-```bash
-./scripts/start-local.sh
-# 使用完毕后停止本项目的后端和两个前端
-./scripts/stop-local.sh
-```
-
-数据库不存在时，脚本会创建数据库并导入 [sql/cate.sql](../sql/cate.sql)，需要相应的建库权限。数据库已存在时，脚本只检查必要的表和字段，不重复导入。运行日志写入根目录 `logs/`，停止脚本不会关闭 MySQL 或 Docker。
-
-## 方式二：手动启动
+## 手动启动
 
 ### 1. 初始化数据库
 
