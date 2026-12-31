@@ -1,0 +1,52 @@
+/* 列表页统一工具栏与表格容器 */
+
+/* 工具栏：左边操作与筛选，右边新增/刷新 */
+.handle-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.handle-box > * + * {
+  margin-left: 10px;
+}
+
+.handle-input {
+  width: 200px;
+}
+
+.handle-right {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+}
+
+.handle-right > * + * {
+  margin-left: 10px;
+}
+
+/* 列表页容器：crumbs + 白色卡片（卡片内是工具栏和表格） */
+.container {
+  padding: 20px;
+  background: #fff;
+  border: 1px solid #e4e7ed;
+  border-radius: 6px;
+}
+
+/* 表格表头统一灰底 */
+.container .el-table th {
+  background: #f5f7fa;
+  color: #606266;
+  font-weight: 600;
+}
+
+.container .el-table {
+  border-radius: 4px;
+}
+
+/* 分页统一右对齐、贴表格 */
+.pagination {
+  margin: 16px 0 0;
+  text-align: right;
+}

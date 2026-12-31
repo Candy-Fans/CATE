@@ -1,0 +1,39 @@
+# Maven / Java
+target/
+*.class
+*.jar
+
+# Node
+node_modules/
+dist/
+npm-debug.log*
+yarn-error.log*
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Runtime files
+logs/
+coverage/
+*.pid
+*.log
+*.err
+
+# User-uploaded content
+cate-server/avatorImages/*
+!cate-server/avatorImages/.gitkeep
+
+# Superpowers 进度
+.superpowers/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local configuration
+.env
+.env.*
+!.env.example
+!.env.docker.example

@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC
+        "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.javaclimb.cate.dao.MenuMapper">
+    <resultMap id="BaseResultMap" type="com.javaclimb.cate.domain.Menu">
+        <id column="id" jdbcType="INTEGER" property="id"/>
+        <result column="parent_id" jdbcType="INTEGER" property="parentId"/>
+        <result column="name" jdbcType="VARCHAR" property="name"/>
+        <result column="menu_type" jdbcType="CHAR" property="menuType"/>
+        <result column="path" jdbcType="VARCHAR" property="path"/>
+        <result column="component" jdbcType="VARCHAR" property="component"/>
+        <result column="icon" jdbcType="VARCHAR" property="icon"/>
+        <result column="perms" jdbcType="VARCHAR" property="perms"/>
+        <result column="order_num" jdbcType="INTEGER" property="orderNum"/>
+        <result column="visible" jdbcType="INTEGER" property="visible"/>
+        <result column="status" jdbcType="INTEGER" property="status"/>
+        <result column="create_time" jdbcType="TIMESTAMP" property="createTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, parent_id, `name`, menu_type, `path`, component, icon, perms, order_num, visible, `status`, create_time
+    </sql>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM `menu`
+        ORDER BY parent_id, order_num, id
+    </select>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM `menu`
+        WHERE id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.javaclimb.cate.domain.Menu"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO `menu` (parent_id, `name`, menu_type, `path`, component, icon, perms, order_num, visible, `status`, create_time)
+        VALUES (#{parentId}, #{name}, #{menuType}, #{path}, #{component}, #{icon}, #{perms}, #{orderNum}, #{visible}, #{status}, NOW())
+    </insert>
+
+    <update id="update" parameterType="com.javaclimb.cate.domain.Menu">
+        UPDATE `menu`
+        SET parent_id = #{parentId},
+            `name` = #{name},
+            menu_type = #{menuType},
+            `path` = #{path},
+            component = #{component},
+            icon = #{icon},
+            perms = #{perms},
+            order_num = #{orderNum},
+            visible = #{visible},
+            `status` = #{status}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM `menu` WHERE id = #{id}
+    </delete>
+
+    <select id="selectNavByUserId" resultMap="BaseResultMap">
+        SELECT DISTINCT m.id, m.parent_id, m.`name`, m.menu_type, m.`path`, m.component, m.icon, m.perms,
+               m.order_num, m.visible, m.`status`, m.create_time
+        FROM `menu` m
+                 INNER JOIN role_menu rm ON rm.menu_id = m.id
+                 INNER JOIN user_role ar ON ar.role_id = rm.role_id
+                 INNER JOIN `role` r ON r.id = ar.role_id
+        WHERE ar.user_id = #{userId}
+          AND r.status = 0
+          AND m.`status` = 0
+          AND m.visible = 0
+          AND m.menu_type IN ('M', 'C')
+        ORDER BY m.parent_id, m.order_num, m.id
+    </select>
+
+    <select id="selectAllByUserId" resultMap="BaseResultMap">
+        SELECT DISTINCT m.id, m.parent_id, m.`name`, m.menu_type, m.`path`, m.component, m.icon, m.perms,
+               m.order_num, m.visible, m.`status`, m.create_time
+        FROM `menu` m
+                 INNER JOIN role_menu rm ON rm.menu_id = m.id
+                 INNER JOIN user_role ar ON ar.role_id = rm.role_id
+                 INNER JOIN `role` r ON r.id = ar.role_id
+        WHERE ar.user_id = #{userId}
+          AND r.status = 0
+          AND m.`status` = 0
+        ORDER BY m.parent_id, m.order_num, m.id
+    </select>
+
+    <select id="countChildren" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM `menu` WHERE parent_id = #{id}
+    </select>
+
+    <select id="countRoleMenu" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM role_menu WHERE menu_id = #{id}
+    </select>
+</mapper>
