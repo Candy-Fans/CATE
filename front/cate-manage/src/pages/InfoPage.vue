@@ -1,7 +1,7 @@
 <template>
   <div>
     <el-row :gutter="20" class="mgb20">
-      <el-col :span="6">
+      <el-col v-if="$store.getters.hasPerm('consumer:list')" :span="6">
         <el-card>
           <div class="grid-content">
             <div class="grid-cont-center">
@@ -11,7 +11,7 @@
           </div>
         </el-card>
       </el-col>
-      <el-col :span="6">
+      <el-col v-if="$store.getters.hasPerm('food:list')" :span="6">
         <el-card>
           <div class="grid-content">
             <div class="grid-cont-center">
@@ -43,16 +43,16 @@
       </el-col>
     </el-row>
     <el-row :gutter="20" class="mgb20">
-      <el-col :span="12">
-        <h3 class="mgb20">用户性别比例</h3>
+      <el-col v-if="$store.getters.hasPerm('consumer:list')" :span="12">
+        <h3 class="mgb20">账号状态分布</h3>
         <div style="background-color:white">
-          <ve-pie :data="consumerSex" :theme="options"></ve-pie>
+          <ve-pie :data="accountStatus" :theme="options"></ve-pie>
         </div>
       </el-col>
       <el-col :span="12">
         <h3 class="mgb20">美食合集类型分布</h3>
         <div style="background-color:white">
-          <ve-histogram :data="foodStyle"></ve-histogram>
+          <ve-histogram :data="foodStyle" :extend="countAxis"></ve-histogram>
         </div>
       </el-col>
     </el-row>
@@ -60,7 +60,7 @@
       <el-col :span="12">
         <h3 class="mgb20">窗口餐厅分布比例</h3>
         <div style="background-color:white">
-          <ve-pie :data="foodWindowSex"></ve-pie>
+          <ve-pie :data="windowsByCanteen"></ve-pie>
         </div>
       </el-col>
       
@@ -82,20 +82,17 @@ export default {
       foodCount: 0,           // 美食总数
       foodWindowCount: 0,         // 窗口数量
       foodListCount: 0,        // 美食合集数量
-      consumer: [],            // 所有用户
-      consumerSex: {           // 按性别分类的用户数
-        columns: ['性别', '总数'],
+      accountStatus: {
+        columns: ['状态', '总数'],
         rows: [
-          {'性别': '男', '总数': 0},
-          {'性别': '女', '总数': 0}
+          {'状态': '正常', '总数': 0},
+          {'状态': '停用', '总数': 0}
         ]
       },
       options: {
         color: ['#87cefa', '#ffc0cb']
       },
-      options1: {
-        color: ['yellow']
-      },
+      countAxis: {yAxis: {min: 0, minInterval: 1}},
       foodStyle: {           //按美食合集风格分类
         columns: ['类别', '总数'],
         rows: [
@@ -107,7 +104,7 @@ export default {
           {'类别': '麻辣烫冒菜', '总数': 0},
         ]
       },
-      foodWindowSex: {           //按性别分类的窗口数
+      windowsByCanteen: {           //按所属餐厅分类的窗口数
         columns: ['窗口餐厅', '总数'],
         rows: [
           {'窗口餐厅': '东餐厅', '总数': 0},
@@ -121,28 +118,21 @@ export default {
 
   },
   mounted () {
-    this.getConsumer()
-    this.getFood()
+    //没有用户管理权限的账号不请求用户列表，避免 403 提示
+    if (this.$store.getters.hasPerm('consumer:list')) {
+      this.getConsumer()
+    }
+    if (this.$store.getters.hasPerm('food:list')) this.getFood()
     this.getFoodWindow()
     this.getFoodList()
   },
   methods: {
     getConsumer () {                     //用户总数
       getAllConsumer().then(res => {
-        this.consumer = res
         this.consumerCount = res.length
-        this.consumerSex.rows[0]['总数'] = this.setSex(1, this.consumer)
-        this.consumerSex.rows[1]['总数'] = this.setSex(0, this.consumer)
+        this.accountStatus.rows[0]['总数'] = res.filter(item => item.status === 0).length
+        this.accountStatus.rows[1]['总数'] = res.filter(item => item.status === 1).length
       })
-    },
-    setSex (sex, val) {              //根据性别获取用户数
-      let count = 0
-      for (let item of val) {
-        if (sex == item.sex) {
-          count++
-        }
-      }
-      return count
     },
     getFood () {                      //美食总数
       allFood().then(res => {
@@ -152,8 +142,8 @@ export default {
     getFoodWindow () {                      //窗口数量
       getAllFoodWindow().then(res => {
         this.foodWindowCount = res.length
-        this.foodWindowSex.rows[0]['总数'] = this.setSex(0, res)
-        this.foodWindowSex.rows[1]['总数'] = this.setSex(1, res)
+        this.windowsByCanteen.rows[0]['总数'] = res.filter(item => item.canteenCode === 0).length
+        this.windowsByCanteen.rows[1]['总数'] = res.filter(item => item.canteenCode === 1).length
         
       })
     },

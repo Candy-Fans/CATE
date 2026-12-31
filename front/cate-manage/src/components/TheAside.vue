@@ -9,15 +9,22 @@
       active-text-color="#20a0ff"
       router
     >
-      <template v-for="item in items">
-        <template>
-          <el-menu-item :index="item.index" :key="item.index">
-            <i :class="item.icon" style="font-size: 30px"></i>
-            {{ item.title }}
+      <template v-for="item in menus">
+        <el-submenu v-if="item.children && item.children.length" :index="item.path || String(item.id)" :key="'dir-' + item.id">
+          <template slot="title">
+            <i :class="item.icon" style="font-size: 26px"></i>
+            <span slot="title">{{ item.name }}</span>
+          </template>
+          <el-menu-item v-for="child in item.children" :index="child.path" :key="child.id">
+            <i :class="child.icon"></i>
+            {{ child.name }}
           </el-menu-item>
-        </template>
+        </el-submenu>
+        <el-menu-item v-else :index="item.path" :key="item.id">
+          <i :class="item.icon" style="font-size: 30px"></i>
+          {{ item.name }}
+        </el-menu-item>
       </template>
-
     </el-menu>
   </div>
 </template>
@@ -28,35 +35,16 @@ import bus from '../assets/js/bus'
 export default {
   data () {
     return {
-      collapse: false,
-      items: [
-        {
-          icon: 'el-icon-zoom-out',
-          index: 'Info',
-          title: '系统首页'
-        },
-        {
-          icon: 'el-icon-star-off',
-          index: 'Consumer',
-          title: '用户管理'
-        },
-        {
-          icon: 'el-icon-document',
-          index: 'FoodWindow',
-          title: '窗口管理'
-        },
-        {
-          icon: 'el-icon-bell',
-          index: 'FoodList',
-          title: '美食合集管理'
-        },
-
-      ]
+      collapse: false
     }
   },
   computed: {
+    //菜单由后端按「用户 → 角色 → 菜单」下发
+    menus () {
+      return this.$store.state.menus || []
+    },
     onRoutes () {
-      return this.$route.path.replace('/', '')
+      return this.$route.path
     }
   },
   created () {

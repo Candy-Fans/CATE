@@ -5,41 +5,41 @@
     </div>
     <div class="container">
       <div class="handle-box">
-        <el-button type="primary" size="mini" @click="delAll">批量删除</el-button>
-        <el-input v-model="select_word" size="mini" placeholder="筛选用户名"
+        <el-button type="danger" plain size="mini" v-perm="'comment:remove'" @click="delAll">批量删除</el-button>
+        <el-input v-model="select_word" size="mini" placeholder="筛选用户昵称"
                   class="handle-input"></el-input>
       </div>
-    </div>
-    <el-table size="mini" ref="multipleTable" border style="width:100%"
-              height="680px" :data="tableData"
-              @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="40"></el-table-column>
-      <el-table-column prop="name" label="用户名" align="center"></el-table-column>
-      <el-table-column prop="content" label="评论内容"
-                       align="center"></el-table-column>
-      <el-table-column label="操作" width="150" align="center">
-        <template slot-scope="scope">
-          <el-button size="mini" type="danger" @click="handleDelete(scope.row)">
-            删除
-          </el-button>
-        </template>
-      </el-table-column>
-    </el-table>
+      <el-table size="mini" ref="multipleTable" border style="width:100%"
+                height="680px" :data="tableData"
+                @selection-change="handleSelectionChange">
+        <el-table-column type="selection" width="40"></el-table-column>
+        <el-table-column prop="name" label="用户昵称" align="center"></el-table-column>
+        <el-table-column prop="content" label="评论内容"
+                         align="center"></el-table-column>
+        <el-table-column label="操作" width="150" align="center">
+          <template slot-scope="scope">
+            <el-button size="mini" type="danger" v-perm="'comment:remove'" @click="handleDelete(scope.row)">
+              删除
+            </el-button>
+          </template>
+        </el-table-column>
+      </el-table>
 
-    <el-dialog title="删除评论" :visible.sync="delVisible" width="300px" center>
-      <div align="center">删除不可恢复，是否确定删除？</div>
-      <span slot="footer">
-                <el-button size="mini"
-                           @click="delVisible = false">取消</el-button>
-                <el-button size="mini" @click="deleteRow">确定</el-button>
-            </span>
-    </el-dialog>
+      <el-dialog title="删除评论" :visible.sync="delVisible" width="300px" center>
+        <div align="center">删除不可恢复，是否确定删除？</div>
+        <span slot="footer">
+                  <el-button size="mini"
+                             @click="delVisible = false">取消</el-button>
+                  <el-button size="mini" @click="deleteRow">确定</el-button>
+              </span>
+      </el-dialog>
+    </div>
   </div>
 </template>
 
 <script>
 import {mixin} from '../mixins/index'
-import {getUserOfId, getAllComment, deleteComment} from '../api/index'
+import {getUserOfId, getAllComment, getAllComments, deleteComment} from '../api/index'
 
 export default {
   mixins: [mixin],
@@ -55,6 +55,10 @@ export default {
     }
   },
   watch: {
+    //侧边栏再次点进来时组件会被复用，这里重新按新的 query 取数
+    '$route.query.id': function () {
+      this.getData()
+    },
     //搜索框里面的内容发生变化的时候，搜索结果table列表的内容跟着它的内容发生变化
     select_word: function () {
       if (this.select_word == '') {
@@ -73,22 +77,26 @@ export default {
     this.getData()
   },
   methods: {
-    //查询指定美食合集的评论列表
+    //查询评论列表：带 id/type 时按对象查，直接进来则查全部
     getData () {
       this.tempData = []
       this.tableData = []
-      getAllComment(this.$route.query.id,this.$route.query.type).then(res => {
-        for (let item of res) {
+      const id = this.$route.query.id
+      const req = id
+        ? getAllComment(id, this.$route.query.type)
+        : getAllComments()
+      req.then(res => {
+        for (let item of (res || [])) {
           this.getUsers(item.userId, item)
         }
       })
     },
-    //获取用户名，连同本对象放到tempData和tableData里面
+    //获取用户昵称，连同本对象放到tempData和tableData里面
     getUsers (id, item) {
       getUserOfId(id)
         .then(res => {
           let o = item
-          o.name = res.username
+          o.name = (res && res.nickname) || '已注销用户'
           this.tempData.push(o)
           this.tableData.push(o)
         })
@@ -125,10 +133,6 @@ export default {
 </script>
 
 <style scoped>
-.handle-box {
-  margin-bottom: 20px;
-}
-
 .handle-input {
   width: 300px;
   display: inline-block;

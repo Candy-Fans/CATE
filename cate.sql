@@ -34,7 +34,11 @@ CREATE TABLE `admin`  (
 -- ----------------------------
 -- Records of admin
 -- ----------------------------
-INSERT INTO `admin` VALUES (1, 'demo-admin', 'iyOuhdlAOcrgZ2002GGE9w==', '13800000000');
+-- 演示管理员 demo-admin / 123456，密码为 BCrypt 哈希
+INSERT INTO `admin` VALUES (1, 'demo-admin', '$2a$10$kHAFng7iEJII0cr80wEmi.iPAv/PLFe/GxxYc3PxelqjVFa01N9J2', '13800000000');
+-- 演示账号：ops / 123456（运营角色），guest / 123456（只读角色）
+INSERT INTO `admin` VALUES (2, 'ops', '$2a$10$kHAFng7iEJII0cr80wEmi.iPAv/PLFe/GxxYc3PxelqjVFa01N9J2', '13900000001');
+INSERT INTO `admin` VALUES (3, 'guest', '$2a$10$kHAFng7iEJII0cr80wEmi.iPAv/PLFe/GxxYc3PxelqjVFa01N9J2', '13900000002');
 
 -- ----------------------------
 -- Table structure for collect
@@ -300,5 +304,139 @@ CREATE TABLE `mark`  (
 -- Records of mark
 -- ----------------------------
 -- Intentionally empty: personal ratings were removed before publication.
+
+
+-- ----------------------------
+-- RBAC：角色
+-- ----------------------------
+DROP TABLE IF EXISTS `role`;
+CREATE TABLE `role`  (
+  `id` int NOT NULL AUTO_INCREMENT COMMENT '主键',
+  `role_key` varchar(64) NOT NULL COMMENT '角色标识，如 super/operator/viewer',
+  `role_name` varchar(64) NOT NULL COMMENT '角色名称',
+  `status` tinyint NOT NULL DEFAULT 0 COMMENT '状态：0正常 1停用',
+  `remark` varchar(255) NULL DEFAULT '' COMMENT '备注',
+  `create_time` datetime NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`) USING BTREE,
+  UNIQUE INDEX `uk_role_key`(`role_key` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 4 CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '角色' ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
+-- RBAC：菜单与按钮
+-- ----------------------------
+DROP TABLE IF EXISTS `menu`;
+CREATE TABLE `menu`  (
+  `id` int NOT NULL AUTO_INCREMENT COMMENT '主键',
+  `parent_id` int NOT NULL DEFAULT 0 COMMENT '父菜单，0为顶级',
+  `name` varchar(64) NOT NULL COMMENT '菜单名称',
+  `menu_type` char(1) NOT NULL DEFAULT 'C' COMMENT '类型：M目录 C菜单 F按钮',
+  `path` varchar(128) NULL DEFAULT '' COMMENT '路由地址',
+  `component` varchar(128) NULL DEFAULT '' COMMENT '前端组件名',
+  `icon` varchar(64) NULL DEFAULT '' COMMENT '图标类名',
+  `perms` varchar(128) NULL DEFAULT '' COMMENT '权限标识，如 food:remove',
+  `order_num` int NOT NULL DEFAULT 0 COMMENT '排序',
+  `visible` tinyint NOT NULL DEFAULT 0 COMMENT '是否显示：0显示 1隐藏',
+  `status` tinyint NOT NULL DEFAULT 0 COMMENT '状态：0正常 1停用',
+  `create_time` datetime NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`) USING BTREE,
+  INDEX `idx_parent`(`parent_id` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 100 CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '菜单权限' ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
+-- RBAC：管理员与角色
+-- ----------------------------
+DROP TABLE IF EXISTS `admin_role`;
+CREATE TABLE `admin_role`  (
+  `admin_id` int NOT NULL,
+  `role_id` int NOT NULL,
+  PRIMARY KEY (`admin_id`, `role_id`) USING BTREE,
+  INDEX `idx_role`(`role_id` ASC) USING BTREE,
+  CONSTRAINT `fk_admin_role_admin` FOREIGN KEY (`admin_id`) REFERENCES `admin` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fk_admin_role_role` FOREIGN KEY (`role_id`) REFERENCES `role` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '管理员角色关联' ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
+-- RBAC：角色与菜单
+-- ----------------------------
+DROP TABLE IF EXISTS `role_menu`;
+CREATE TABLE `role_menu`  (
+  `role_id` int NOT NULL,
+  `menu_id` int NOT NULL,
+  PRIMARY KEY (`role_id`, `menu_id`) USING BTREE,
+  INDEX `idx_menu`(`menu_id` ASC) USING BTREE,
+  CONSTRAINT `fk_role_menu_role` FOREIGN KEY (`role_id`) REFERENCES `role` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fk_role_menu_menu` FOREIGN KEY (`menu_id`) REFERENCES `menu` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '角色菜单关联' ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
+-- Records of role
+-- ----------------------------
+INSERT INTO `role` VALUES (1, 'super', '超级管理员', 0, '拥有全部权限', NOW());
+INSERT INTO `role` VALUES (2, 'operator', '运营', 0, '内容与用户运营，无系统管理', NOW());
+INSERT INTO `role` VALUES (3, 'viewer', '只读管理员', 0, '只能查看列表', NOW());
+
+-- ----------------------------
+-- Records of menu（M目录 C菜单 F按钮）
+-- ----------------------------
+INSERT INTO `menu` VALUES (1, 0, '系统首页', 'C', '/Info', 'InfoPage', 'el-icon-zoom-out', '', 1, 0, 0, NOW());
+INSERT INTO `menu` VALUES (2, 0, '用户管理', 'C', '/Consumer', 'ConsumerPage', 'el-icon-star-off', 'consumer:list', 2, 0, 0, NOW());
+INSERT INTO `menu` VALUES (3, 0, '窗口管理', 'C', '/FoodWindow', 'FoodWindowPage', 'el-icon-document', 'foodWindow:list', 3, 0, 0, NOW());
+INSERT INTO `menu` VALUES (4, 0, '美食管理', 'C', '/Food', 'FoodPage', 'el-icon-food', 'food:list', 4, 0, 0, NOW());
+INSERT INTO `menu` VALUES (5, 0, '美食合集', 'C', '/FoodList', 'FoodListPage', 'el-icon-bell', 'foodList:list', 5, 0, 0, NOW());
+INSERT INTO `menu` VALUES (6, 0, '合集内容', 'C', '/ListFood', 'ListFoodPage', 'el-icon-menu', 'listFood:list', 6, 0, 0, NOW());
+INSERT INTO `menu` VALUES (7, 0, '收藏管理', 'C', '/Collect', 'CollectPage', 'el-icon-star-on', 'collect:list', 7, 0, 0, NOW());
+INSERT INTO `menu` VALUES (8, 0, '评论管理', 'C', '/Comment', 'CommentPage', 'el-icon-chat-dot-square', 'comment:list', 8, 0, 0, NOW());
+INSERT INTO `menu` VALUES (9, 0, '系统管理', 'M', '/system', '', 'el-icon-setting', '', 9, 0, 0, NOW());
+INSERT INTO `menu` VALUES (10, 9, '角色管理', 'C', '/Role', 'RolePage', 'el-icon-user', 'role:list', 2, 0, 0, NOW());
+INSERT INTO `menu` VALUES (11, 9, '菜单管理', 'C', '/Menu', 'MenuPage', 'el-icon-setting', 'menu:list', 3, 0, 0, NOW());
+
+INSERT INTO `menu` VALUES (12, 2, '用户删除', 'F', '', '', '', 'consumer:remove', 1, 0, 0, NOW());
+INSERT INTO `menu` VALUES (13, 2, '用户编辑', 'F', '', '', '', 'consumer:edit', 2, 0, 0, NOW());
+INSERT INTO `menu` VALUES (14, 3, '窗口新增', 'F', '', '', '', 'foodWindow:add', 1, 0, 0, NOW());
+INSERT INTO `menu` VALUES (15, 3, '窗口编辑', 'F', '', '', '', 'foodWindow:edit', 2, 0, 0, NOW());
+INSERT INTO `menu` VALUES (16, 3, '窗口删除', 'F', '', '', '', 'foodWindow:remove', 3, 0, 0, NOW());
+INSERT INTO `menu` VALUES (17, 3, '窗口图片', 'F', '', '', '', 'foodWindow:upload', 4, 0, 0, NOW());
+INSERT INTO `menu` VALUES (18, 4, '美食新增', 'F', '', '', '', 'food:add', 1, 0, 0, NOW());
+INSERT INTO `menu` VALUES (19, 4, '美食编辑', 'F', '', '', '', 'food:edit', 2, 0, 0, NOW());
+INSERT INTO `menu` VALUES (20, 4, '美食删除', 'F', '', '', '', 'food:remove', 3, 0, 0, NOW());
+INSERT INTO `menu` VALUES (21, 4, '美食图片', 'F', '', '', '', 'food:upload', 4, 0, 0, NOW());
+INSERT INTO `menu` VALUES (22, 5, '合集新增', 'F', '', '', '', 'foodList:add', 1, 0, 0, NOW());
+INSERT INTO `menu` VALUES (23, 5, '合集编辑', 'F', '', '', '', 'foodList:edit', 2, 0, 0, NOW());
+INSERT INTO `menu` VALUES (24, 5, '合集删除', 'F', '', '', '', 'foodList:remove', 3, 0, 0, NOW());
+INSERT INTO `menu` VALUES (25, 5, '合集图片', 'F', '', '', '', 'foodList:upload', 4, 0, 0, NOW());
+INSERT INTO `menu` VALUES (26, 6, '合集内容新增', 'F', '', '', '', 'listFood:add', 1, 0, 0, NOW());
+INSERT INTO `menu` VALUES (27, 6, '合集内容删除', 'F', '', '', '', 'listFood:remove', 2, 0, 0, NOW());
+INSERT INTO `menu` VALUES (28, 6, '合集内容推荐', 'F', '', '', '', 'listFood:vip', 3, 0, 0, NOW());
+INSERT INTO `menu` VALUES (29, 8, '评论删除', 'F', '', '', '', 'comment:remove', 1, 0, 0, NOW());
+INSERT INTO `menu` VALUES (30, 10, '角色新增', 'F', '', '', '', 'role:add', 1, 0, 0, NOW());
+INSERT INTO `menu` VALUES (31, 10, '角色编辑', 'F', '', '', '', 'role:edit', 2, 0, 0, NOW());
+INSERT INTO `menu` VALUES (32, 10, '角色删除', 'F', '', '', '', 'role:remove', 3, 0, 0, NOW());
+INSERT INTO `menu` VALUES (33, 10, '分配菜单', 'F', '', '', '', 'role:menu', 4, 0, 0, NOW());
+INSERT INTO `menu` VALUES (34, 11, '菜单新增', 'F', '', '', '', 'menu:add', 1, 0, 0, NOW());
+INSERT INTO `menu` VALUES (35, 11, '菜单编辑', 'F', '', '', '', 'menu:edit', 2, 0, 0, NOW());
+INSERT INTO `menu` VALUES (36, 11, '菜单删除', 'F', '', '', '', 'menu:remove', 3, 0, 0, NOW());
+INSERT INTO `menu` VALUES (37, 7, '收藏删除', 'F', '', '', '', 'collect:remove', 1, 0, 0, NOW());
+INSERT INTO `menu` VALUES (38, 9, '管理员管理', 'C', '/Admin', 'AdminPage', 'el-icon-s-custom', 'admin:list', 1, 0, 0, NOW());
+INSERT INTO `menu` VALUES (39, 38, '管理员新增', 'F', '', '', '', 'admin:add', 1, 0, 0, NOW());
+INSERT INTO `menu` VALUES (40, 38, '管理员编辑', 'F', '', '', '', 'admin:edit', 2, 0, 0, NOW());
+INSERT INTO `menu` VALUES (41, 38, '管理员删除', 'F', '', '', '', 'admin:remove', 3, 0, 0, NOW());
+INSERT INTO `menu` VALUES (42, 38, '分配角色', 'F', '', '', '', 'admin:role', 4, 0, 0, NOW());
+
+-- ----------------------------
+-- Records of admin_role：演示管理员先给超级管理员
+-- ----------------------------
+INSERT INTO `admin_role` VALUES (1, 1), (2, 2), (3, 3);
+
+-- ----------------------------
+-- Records of role_menu：运营（业务菜单 + 写权限，无系统管理）
+-- ----------------------------
+INSERT INTO `role_menu` VALUES (2, 1), (2, 3), (2, 4), (2, 5), (2, 6), (2, 7), (2, 8);
+INSERT INTO `role_menu` VALUES (2, 14), (2, 15), (2, 16), (2, 17), (2, 18), (2, 19), (2, 20), (2, 21),
+(2, 22), (2, 23), (2, 24), (2, 25), (2, 26), (2, 27), (2, 28), (2, 29), (2, 37);
+
+-- ----------------------------
+-- Records of role_menu：只读（只有列表菜单，靠 C 行的 list 权限看数据）
+-- ----------------------------
+INSERT INTO `role_menu` VALUES (3, 1), (3, 3), (3, 4), (3, 5), (3, 6), (3, 7), (3, 8);
 
 SET FOREIGN_KEY_CHECKS = 1;

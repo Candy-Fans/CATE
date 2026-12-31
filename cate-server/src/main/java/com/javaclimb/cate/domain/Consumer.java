@@ -1,34 +1,28 @@
 package com.javaclimb.cate.domain;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
 
 import java.util.Date;
 
 /**
- * 前端用户
+ * 统一用户
  */
 @Data
 public class Consumer {
     /*主键*/
     private Integer id;
+    private Integer status;
+    private java.util.List<String> roleNames;
     /*账号*/
     private String username;
+    /*公开昵称，不作为登录标识*/
+    private String nickname;
     /*密码*/
+    @JsonIgnore
     private String password;
-    /*性别*/
-    private Byte sex;
-    /*手机号*/
-    private String phoneNum;
-    /*电子邮箱*/
-    private String email;
-    /*生日*/
-    private Date birth;
-    /*签名*/
-    private String introduction;
-    /*地区*/
-    private String location;
     /*头像*/
-    private String avator;
+    private String avatar;
     /*创建时间*/
     private Date createTime;
     /*更新时间*/

@@ -22,7 +22,8 @@ function registrationForm () {
   Object.keys(SignUp.methods).forEach(key => {
     vm[key] = SignUp.methods[key].bind(vm)
   })
-  vm.registerForm.birth = new Date(2000, 0, 1)
+  vm.registerForm.username = 'food_2'
+  vm.registerForm.password = vm.registerForm.confirmPassword = 'test-password'
   return vm
 }
 
@@ -59,6 +60,7 @@ describe('registration captcha', () => {
     vm.registerForm.captchaCode = 'WRONG'
     register.mockResolvedValue({code: 0, msg: '验证码错误或已过期，请刷新后重试'})
     vm.submitRegister()
+    expect(Array.from(register.mock.calls[0][0].keys())).toEqual(['username', 'password', 'captchaId', 'captchaCode'])
     expect(register.mock.calls[0][0].get('captchaId')).toBe('old-id')
     expect(register.mock.calls[0][0].get('captchaCode')).toBe('WRONG')
     await flush()

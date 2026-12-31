@@ -39,7 +39,7 @@ public interface FoodWindowService {
     public List<FoodWindow> foodWindowOfName(String name);
 
     /**
-     * 根据性别查询
+     * 根据所属餐厅查询
      */
-    public List<FoodWindow> foodWindowOfSex(Integer sex);
+    public List<FoodWindow> foodWindowOfCanteen(Integer canteenCode);
 }

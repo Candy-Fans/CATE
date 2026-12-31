@@ -76,12 +76,12 @@ public class FoodWindowServiceImpl implements FoodWindowService {
     }
 
     /**
-     * 根据性别查询
+     * 根据所属餐厅查询
      *
-     * @param sex
+     * @param canteenCode
      */
     @Override
-    public List<FoodWindow> foodWindowOfSex(Integer sex) {
-        return foodWindowMapper.foodWindowOfSex(sex);
+    public List<FoodWindow> foodWindowOfCanteen(Integer canteenCode) {
+        return foodWindowMapper.foodWindowOfCanteen(canteenCode);
     }
 }

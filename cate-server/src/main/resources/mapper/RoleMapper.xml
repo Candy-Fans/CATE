@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC
+        "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.javaclimb.cate.dao.RoleMapper">
+    <resultMap id="BaseResultMap" type="com.javaclimb.cate.domain.Role">
+        <id column="id" jdbcType="INTEGER" property="id"/>
+        <result column="role_key" jdbcType="VARCHAR" property="roleKey"/>
+        <result column="role_name" jdbcType="VARCHAR" property="roleName"/>
+        <result column="status" jdbcType="INTEGER" property="status"/>
+        <result column="remark" jdbcType="VARCHAR" property="remark"/>
+        <result column="create_time" jdbcType="TIMESTAMP" property="createTime"/>
+    </resultMap>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT id, role_key, role_name, status, remark, create_time
+        FROM `role`
+        ORDER BY id
+    </select>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT id, role_key, role_name, status, remark, create_time
+        FROM `role`
+        WHERE id = #{id}
+    </select>
+
+    <select id="selectByKey" resultMap="BaseResultMap">
+        SELECT id, role_key, role_name, status, remark, create_time
+        FROM `role`
+        WHERE role_key = #{roleKey}
+    </select>
+
+    <insert id="insert" parameterType="com.javaclimb.cate.domain.Role"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO `role` (role_key, role_name, status, remark, create_time)
+        VALUES (#{roleKey}, #{roleName}, #{status}, #{remark}, NOW())
+    </insert>
+
+    <update id="update" parameterType="com.javaclimb.cate.domain.Role">
+        UPDATE `role`
+        SET role_key = #{roleKey},
+            role_name = #{roleName},
+            status = #{status},
+            remark = #{remark}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM `role` WHERE id = #{id}
+    </delete>
+
+    <select id="selectRoleKeysByUserId" resultType="java.lang.String">
+        SELECT r.role_key
+        FROM `role` r
+                 INNER JOIN user_role ar ON ar.role_id = r.id
+        WHERE ar.user_id = #{userId}
+          AND r.status = 0
+    </select>
+
+    <select id="selectRoleIdsByUserId" resultType="java.lang.Integer">
+        SELECT role_id
+        FROM user_role
+        WHERE user_id = #{userId}
+    </select>
+
+    <select id="selectMenuIdsByRoleId" resultType="java.lang.Integer">
+        SELECT menu_id
+        FROM role_menu
+        WHERE role_id = #{roleId}
+    </select>
+
+    <delete id="deleteRoleMenus">
+        DELETE FROM role_menu WHERE role_id = #{roleId}
+    </delete>
+
+    <insert id="insertRoleMenus">
+        INSERT INTO role_menu (role_id, menu_id) VALUES
+        <foreach collection="menuIds" item="menuId" separator=",">
+            (#{roleId}, #{menuId})
+        </foreach>
+    </insert>
+    <delete id="deleteUserRoles">
+        DELETE FROM user_role WHERE user_id = #{userId}
+    </delete>
+
+    <insert id="insertUserRoles">
+        INSERT INTO user_role (user_id, role_id) VALUES
+        <foreach collection="roleIds" item="roleId" separator=",">
+            (#{userId}, #{roleId})
+        </foreach>
+    </insert>
+
+    <select id="lockSuperRole" resultType="java.lang.Integer">
+        SELECT id FROM `role` WHERE role_key = 'super' FOR UPDATE
+    </select>
+
+    <select id="countOtherActiveSuperUsers" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM user_role ur
+          JOIN `role` r ON r.id = ur.role_id
+          JOIN consumer u ON u.id = ur.user_id
+        WHERE r.role_key = 'super' AND r.status = 0 AND u.status = 0 AND u.id != #{userId}
+    </select>
+</mapper>

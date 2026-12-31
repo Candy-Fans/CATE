@@ -40,11 +40,13 @@
   /*信息*/
   .album-info {
     color: $color-black;
-    width: 500px;
+    width: 240px;
+    text-align: center;
+    overflow-wrap: anywhere;
     font-size: 20px;
     font-weight: 500;
     margin-top: -100px;
-    margin-left: 100px;
+    margin-left: 5px;
     padding: 30px 30px;
     li {
       width: 100%;

@@ -3,6 +3,7 @@ package com.javaclimb.cate.controller;
 import com.alibaba.fastjson.JSONObject;
 import com.javaclimb.cate.domain.Mark;
 import com.javaclimb.cate.service.MarkService;
+import com.javaclimb.cate.utils.AuthUtil;
 import com.javaclimb.cate.utils.Consts;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -29,6 +30,9 @@ public class MarkController {
         String foodListId = request.getParameter("foodListId");//美食合集id
         String foodWindowId = request.getParameter("foodWindowId");   //窗口id
         String score = request.getParameter("score");//分数
+
+        // 只能以自己的身份评分
+        AuthUtil.requireSelf(Integer.valueOf(consumerId));
 
         Mark mark = new Mark();
         mark.setConsumerId(Integer.parseInt(consumerId));

@@ -6,13 +6,13 @@
     <resultMap id="BaseResultMap" type="com.javaclimb.cate.domain.FoodWindow" >
         <id column="id" jdbcType="INTEGER" property="id"/>
         <result column="name" jdbcType="VARCHAR" property="name"/>
-        <result column="sex" jdbcType="TINYINT" property="sex"/>
+        <result column="canteen_code" jdbcType="TINYINT" property="canteenCode"/>
         <result column="pic" jdbcType="VARCHAR" property="pic"/>
         <result column="introduction" jdbcType="VARCHAR" property="introduction"/>
     </resultMap>
 
     <sql id="Base_Column_List">
-        id,name,sex,pic,introduction
+        id,name,canteen_code,pic,introduction
     </sql>
 
     <insert id="insert" parameterType="com.javaclimb.cate.domain.FoodWindow">
@@ -24,8 +24,8 @@
             <if test="name != null">
                 name,
             </if>
-            <if test="sex != null">
-                sex,
+            <if test="canteenCode != null">
+                canteen_code,
             </if>
             <if test="pic != null">
                 pic,
@@ -41,8 +41,8 @@
             <if test="name != null">
                 #{name},
             </if>
-            <if test="sex != null">
-                #{sex},
+            <if test="canteenCode != null">
+                #{canteenCode},
             </if>
             <if test="pic != null">
                 #{pic},
@@ -59,8 +59,8 @@
             <if test="name != null">
                 name = #{name},
             </if>
-            <if test="sex != null">
-                sex = #{sex},
+            <if test="canteenCode != null">
+                canteen_code = #{canteenCode},
             </if>
             <if test="pic != null">
                 pic = #{pic},
@@ -97,11 +97,11 @@
         where name like #{name}
     </select>
 
-    <select id="foodWindowOfSex" resultMap="BaseResultMap" parameterType="java.lang.Integer">
+    <select id="foodWindowOfCanteen" resultMap="BaseResultMap" parameterType="java.lang.Integer">
         select
         <include refid="Base_Column_List"/>
         from food_window
-        where sex = #{sex}
+        where canteen_code = #{canteenCode}
     </select>
 
 </mapper>

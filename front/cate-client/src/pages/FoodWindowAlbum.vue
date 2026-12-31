@@ -101,17 +101,7 @@
                     console.log(err)
                 })
         },
-        //获取性别
-      attachSex(value){
-            if(value==0){
-                return '东餐厅'
-            }else if(value==1){
-                return '西餐厅'
-            }
-            return ''
-        },
-      
-      //获取美食合集评分
+      //获取窗口评分
       getMark () {
         getMarkOf(this.typeS,this.foodWindowId)
           .then(res => {

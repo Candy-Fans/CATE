@@ -26,6 +26,10 @@ public interface ConsumerMapper {
      */
     public int delete(Integer id);
 
+    Integer selectStatus(@Param("id") Integer id);
+
+    int updateStatus(@Param("id") Integer id, @Param("status") Integer status);
+
     /**
      * 根据主键查询整个对象
      */

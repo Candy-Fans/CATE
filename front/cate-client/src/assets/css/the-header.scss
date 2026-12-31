@@ -76,17 +76,37 @@
 .header-right {
   position: relative;
   @include layout(center, center);
-  #user {
+  .nickname {
+    max-width: 8em;
     overflow: hidden;
-    width: $header-user-width;
-    height: $header-user-height;
-    border-radius: $header-user-radius;
-    margin: $header-user-margin;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 14px;
+  }
+  #user {
+    @include layout(center, center);
+    background: transparent;
+    border: 0;
+    margin-left: 12px;
     cursor: pointer;
     img {
-      width: 100%;
+      width: $header-user-width;
+      height: $header-user-height;
+      border-radius: $header-user-radius;
+      object-fit: cover;
+      margin-right: 8px;
     }
   }
+}
+
+@media (max-width: 1366px) {
+  .the-header { padding: 0 24px; }
+  .navbar li { margin: 0 4px; }
+}
+@media (max-width: 1200px) {
+  .navbar li { padding: 0 5px; }
+  .header-search input { width: 145px; }
+  .header-right .nickname { max-width: 5em; }
 }
 
 .menu {

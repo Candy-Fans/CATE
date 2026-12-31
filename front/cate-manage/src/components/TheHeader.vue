@@ -6,6 +6,7 @@
     </div>
     <div class="logo">“吃什么”后台管理</div>
     <div class="header-right">
+      <a href="/" class="portal-link">返回首页</a>
       <div class="btn-fullscreen" @click="handleFullScreen">
         <el-tooltip :content="fullscreen?`取消全屏`:`全屏`" placement="bottom">
           <i class="el-icon-rank"></i>
@@ -16,7 +17,7 @@
       </div>
       <el-dropdown class="user-name" trigger="click" @command="handleCommand">
                 <span class="el-dropdown-link">
-                    {{ userName }}
+                    {{ nickname }}
                     <i class="el-icon-caret-bottom"></i>
                 </span>
         <el-dropdown-menu slot="dropdown">
@@ -28,6 +29,7 @@
 </template>
 
 <script>
+import {logout} from '../api'
 import bus from '../assets/js/bus'
 
 export default {
@@ -38,8 +40,8 @@ export default {
     }
   },
   computed: {
-    userName () {
-      return localStorage.getItem('userName')
+    nickname () {
+      return this.$store.state.user.nickname
     }
   },
   methods: {
@@ -74,10 +76,14 @@ export default {
       }
       this.fullscreen = !this.fullscreen
     },
-    handleCommand (command) {
+    async handleCommand (command) {
       if (command == 'logout') {
-        localStorage.removeItem('userName')
-        this.$router.push('/')
+        try {
+          await logout()
+        } finally {
+          localStorage.removeItem('satoken')
+          window.location.replace('/')
+        }
       }
     }
   }
@@ -85,6 +91,8 @@ export default {
 </script>
 
 <style scoped>
+.portal-link { color: white; font-size: 14px; margin-right: 24px; }
+
 .header {
   position: relative;
   background-color: #253041;

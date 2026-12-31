@@ -1,45 +1,31 @@
 const user = {
   state: {
-    userId: '',                 //用户id
-    username: '',               //用户账号
-    avator: '',               //用户头像
+    userId: null,
+    username: '',
+    nickname: '',
+    createTime: '',
+    avatar: '',
+    canAccessAdmin: false
   },
   getters: {
-    userId: state => {
-      let userId = state.userId
-      if (!userId) {
-        userId = JSON.parse(window.sessionStorage.getItem('userId'))
-      }
-      return userId
-    },
-    username: state => {
-      let username = state.username
-      if (!username) {
-        username = JSON.parse(window.sessionStorage.getItem('username'))
-      }
-      return username
-    },
-    avator: state => {
-      let avator = state.avator
-      if (!avator) {
-        avator = JSON.parse(window.sessionStorage.getItem('avator'))
-      }
-      return avator
-    },
+    userId: state => state.userId,
+    username: state => state.username,
+    nickname: state => state.nickname,
+    createTime: state => state.createTime,
+    avatar: state => state.avatar,
+    canAccessAdmin: state => state.canAccessAdmin
   },
   mutations: {
-    setUserId: (state, userId) => {
-      state.userId = userId
-      window.sessionStorage.setItem('userId', JSON.stringify(userId))
+    setIdentity (state, data) {
+      state.userId = data.user.id
+      state.username = data.user.username
+      state.nickname = data.user.nickname
+      state.createTime = data.user.createTime
+      state.avatar = data.user.avatar
+      state.canAccessAdmin = data.canAccessAdmin
     },
-    setUsername: (state, username) => {
-      state.username = username
-      window.sessionStorage.setItem('username', JSON.stringify(username))
-    },
-    setAvator: (state, avator) => {
-      state.avator = avator
-      window.sessionStorage.setItem('avator', JSON.stringify(avator))
-    },
+    setNickname: (state, value) => { state.nickname = value },
+    setAvatar: (state, value) => { state.avatar = value }
   }
 }
 

@@ -9,17 +9,7 @@ export const mixin = {
     },
     //根据相对地址获取绝对地址
     getUrl (url) {
-      return `${this.$store.state.HOST}/${url}`
-    },
-    //获取性别中文
-    changeSex (value) {
-      if (value == 0) {
-        return '女'
-      }
-      if (value == 1) {
-        return '男'
-      }
-      return value
+      return this.$store.state.HOST + '/' + (url || '').replace(/^\/+/, '')
     },
     //获取窗口餐厅中文
     changeRestaurant (value) {
@@ -30,10 +20,6 @@ export const mixin = {
         return '西餐厅'
       }
       return value
-    },
-    //获取生日
-    attachBirth (val) {
-      return String(val).substr(0, 10)
     },
     //上传图片之前的校验
     beforeAvatorUpload (file) {

@@ -1,62 +1,68 @@
 <template>
-    <div class="upload">
-        <p class="title">修改头像</p>
-        <hr/>
-        <div class="section">
-            <el-upload drag :action="uploadUrl()" :show-file-list="false" :on-success="handleAvatorSuccess"
-                :before-upload="beforeAvatorUpload">
-                <i class="el-icon-upload"></i>
-                <div>
-                    将文件拖到此处，或<span style="color:blue">修改头像</span>
-                </div>
-                <div slot="tip">只能上传jpg文件，且不能超过10MB</div>
-            </el-upload>
-        </div>
+  <div class="avatar-upload" @dragover.prevent @drop.prevent="upload($event.dataTransfer.files[0])">
+    <img :src="attachImageUrl(avatar)" alt="当前头像">
+    <div>
+      <input ref="file" type="file" hidden accept="image/jpeg,image/png" @change="selectFile">
+      <el-button size="small" :loading="uploading" @click="$refs.file.click()">更换头像</el-button>
+      <p>支持 JPG、PNG，最大 5 MB，上传后立即生效。</p>
     </div>
+  </div>
 </template>
+
 <script>
 import {mapGetters} from 'vuex'
 import {mixin} from '../mixins'
+import {updateAvatar} from '../api/index'
 
 export default {
-    name: 'upload',
-    mixins: [mixin],
-    computed:{
-        ...mapGetters([
-            'userId'
-        ])
+  name: 'avatar-upload',
+  mixins: [mixin],
+  data () {
+    return {uploading: false}
+  },
+  computed: mapGetters(['avatar']),
+  methods: {
+    selectFile (event) {
+      this.upload(event.target.files[0])
+      event.target.value = ''
     },
-    methods:{
-        //上传地址
-        uploadUrl(){
-            return `${this.$store.state.configure.HOST}/consumer/updateConsumerPic?id=${this.userId}`
-        },
-         //上传成功
-        handleAvatorSuccess(res,file){                     
-            if(res.code == 1){
-                this.$store.commit('setAvator',res.avator);
-                this.notify('修改成功','success');
-            }else{
-                this.notify('修改失败','error');
-            }
-        },
-        //上传之前的校验
-        beforeAvatorUpload(file){
-            const isJPG = file.type=='image/jpeg';
-            const isLt10M = file.size /1024/1024<10;
-            if(!isJPG){
-                this.notify('上传头像图片只能是JPG格式','error');
-                return false;
-            }
-            if(!isLt10M){
-                this.notify('上传头像图片不能大于10MB','error');
-                return false;
-            }
-            return true;
-        }
+    async upload (file) {
+      if (!file || this.uploading) return
+      if (!/^image\/(jpeg|png)$/.test(file.type) || !/\.(jpe?g|png)$/i.test(file.name)) {
+        return this.notify('请选择 JPG 或 PNG 图片', 'error')
+      }
+      if (!file.size || file.size > 5 * 1024 * 1024) {
+        return this.notify('图片不能为空或超过 5 MB', 'error')
+      }
+      this.uploading = true
+      try {
+        const res = await updateAvatar(this.userId, file)
+        if (res.code !== 1 || !res.avatar) return this.notify(res.msg || '头像上传失败', 'error')
+        this.$store.commit('setAvatar', res.avatar)
+        this.notify('头像已更新', 'success')
+      } catch (err) {
+        this.notify((err.data && err.data.msg) || '头像上传失败，请重试', 'error')
+      } finally {
+        this.uploading = false
+      }
     }
+  }
 }
 </script>
+
 <style lang="scss" scoped>
-@import '../assets/css/upload.scss';
+@import '../assets/css/var.scss';
+.avatar-upload {
+  display: flex;
+  align-items: center;
+  line-height: 20px;
+  img {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-right: 20px;
+  }
+  p { margin-top: 6px; font-size: 12px; color: $color-grey; }
+}
 </style>

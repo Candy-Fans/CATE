@@ -5,35 +5,16 @@
         <div class="signUp-head">
             <span>用户注册</span>
         </div>
-        <el-form :model="registerForm" ref="registerForm" label-width="70px" class="demo-ruleForm" :rules="rules">
-            <el-form-item prop="username" label="用户名">
-                <el-input v-model="registerForm.username" placeholder="用户名"></el-input>
+        <el-form :model="registerForm" ref="registerForm" label-width="86px" class="demo-ruleForm" :rules="rules">
+            <el-form-item prop="username" label="登录账号">
+                <el-input v-model="registerForm.username" autocomplete="username" placeholder="例如 food_2026"></el-input>
+                <div class="captcha-hint">3–20 位，英文字母开头，可用字母、数字、_ 和 -，不区分大小写，注册后不可修改。</div>
             </el-form-item>
             <el-form-item prop="password" label="密码">
                 <el-input type="password" v-model="registerForm.password" placeholder="密码"></el-input>
             </el-form-item>
-            <el-form-item prop="sex" label="性别">
-                <el-radio-group v-model="registerForm.sex">
-                    <el-radio :label="0">女</el-radio>
-                    <el-radio :label="1">男</el-radio>
-                </el-radio-group>
-            </el-form-item>
-            <el-form-item prop="phoneNum" label="手机">
-                <el-input v-model="registerForm.phoneNum" placeholder="手机"></el-input>
-            </el-form-item>
-            <el-form-item prop="email" label="邮箱">
-                <el-input v-model="registerForm.email" placeholder="邮箱"></el-input>
-            </el-form-item>
-            <el-form-item prop="birth" label="生日">
-                <el-date-picker v-model="registerForm.birth" placeholder="选择日期" style="width: 100%;"></el-date-picker>
-            </el-form-item>
-            <el-form-item prop="introduction" label="签名">
-                <el-input v-model="registerForm.introduction" placeholder="签名"></el-input>
-            </el-form-item>
-            <el-form-item prop="location" label="地区">
-                <el-select v-model="registerForm.location" placeholder="地区" style="width: 100%;">
-                    <el-option v-for=" item in cities" :key="item.value" :label="item.label" :value="item.value"></el-option>
-                </el-select>
+            <el-form-item prop="confirmPassword" label="确认密码">
+                <el-input type="password" v-model="registerForm.confirmPassword" placeholder="请再次输入密码"></el-input>
             </el-form-item>
             <el-form-item prop="captchaCode" label="验证码">
                 <div class="captcha-row">
@@ -55,7 +36,7 @@
 </template>
 <script>
 
-import {rules,cities} from '../assets/data/form'
+import {rules} from '../assets/data/form'
 import {mixin} from '../mixins'
 import {SignUp, getRegistrationCaptcha} from '../api/index'
 
@@ -67,17 +48,11 @@ export default {
     data() {
         return {
             registerForm: {
-                username: '',       //用户名
+                username: '',       //登录账号
                 password: '',       //密码
-                sex: '',            //性别
-                phoneNum: '',       //手机
-                email: '',          //邮箱
-                birth: '',          //生日
-                introduction: '',   //签名
-                location: '',       //地区
+                confirmPassword: '',
                 captchaCode: ''
             },
-            cities: [],            //所有的地区--省
             rules: {},              //表单提交的规则
             captchaId: '',
             captchaImage: '',
@@ -87,13 +62,18 @@ export default {
         }
     },
     created() {
-        this.rules = Object.assign({}, rules, {
+        this.rules = {
+            username: rules.username,
+            password: rules.password,
+            confirmPassword: [
+                {required: true, message: '请再次输入密码', trigger: 'blur'},
+                {validator: (rule, value, done) => done(value === this.registerForm.password ? undefined : new Error('两次密码不一致')), trigger: 'blur'}
+            ],
             captchaCode: [
                 {required: true, message: '请输入图片验证码', trigger: 'blur'},
                 {pattern: /^[a-zA-Z0-9]{5}$/, message: '请输入 5 位图片字符', trigger: 'blur'}
             ]
-        });
-        this.cities = cities;
+        };
         this.refreshCaptcha();
     },
     methods:{
@@ -120,18 +100,9 @@ export default {
           this.$refs['registerForm'].validate((valid) => {
             if(valid && !this.submitting && !this.registered){
               let _this = this;
-              let d = this.registerForm.birth;
-              let datetime = d.getFullYear() + '-' +(d.getMonth() + 1) +'-' + d.getDate();
               let params = new URLSearchParams();
               params.append('username',this.registerForm.username);
               params.append('password',this.registerForm.password);
-              params.append('sex',this.registerForm.sex);
-              params.append('phoneNum',this.registerForm.phoneNum);
-              params.append('email',this.registerForm.email);
-              params.append('birth',datetime);
-              params.append('introduction',this.registerForm.introduction);
-              params.append('location',this.registerForm.location);
-              params.append('avator','/img/user.jpg');
               params.append('captchaId',this.captchaId);
               params.append('captchaCode',this.registerForm.captchaCode);
               this.submitting = true;
@@ -151,7 +122,7 @@ export default {
                 })
                 .catch(err => {
                   _this.submitting = false;
-                  _this.notify('注册失败，请检查网络后重试','error');
+                  _this.notify((err.data && err.data.msg) || '注册失败，请检查网络后重试','error');
                   _this.refreshCaptcha();
                 })
             }

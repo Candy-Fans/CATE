@@ -18,7 +18,7 @@
 </template>
 <script>
 import ContentList from '../components/ContentList';
-import {getAllFoodWindow,getFoodWindowOfSex} from '../api/index';
+import {getAllFoodWindow,getFoodWindowOfCanteen} from '../api/index';
 import {foodWindowStyle} from '../assets/data/foodWindow';
 
 export default {
@@ -65,12 +65,12 @@ export default {
             if(item.name == '全部窗口'){
                 this.getFoodWindowList();
             }else{
-                this.getFoodWindowOfSex(item.type)
+                this.getFoodWindowOfCanteen(item.type)
             }
         },
         //根据类别查询对应的窗口
-        getFoodWindowOfSex(sex){
-            getFoodWindowOfSex(sex)
+        getFoodWindowOfCanteen(canteenCode){
+            getFoodWindowOfCanteen(canteenCode)
                 .then(res =>{
                         this.currentPage = 1;
                         this.albumDatas = res;

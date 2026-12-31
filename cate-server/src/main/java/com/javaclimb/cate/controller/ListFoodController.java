@@ -4,6 +4,7 @@ import cn.dev33.satoken.util.SaResult;
 import com.alibaba.fastjson.JSONObject;
 import com.javaclimb.cate.domain.ListFood;
 import com.javaclimb.cate.service.ListFoodService;
+import com.javaclimb.cate.utils.AuthUtil;
 import com.javaclimb.cate.utils.Consts;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -25,6 +26,7 @@ public class ListFoodController {
      */
     @RequestMapping(value = "/add", method = RequestMethod.POST)
     public Object addListFood(HttpServletRequest request) {
+        AuthUtil.requirePerm("listFood:add");
         JSONObject jsonObject = new JSONObject();
         //获取前端传来的参数
         String foodId = request.getParameter("foodId").trim();  //美食id
@@ -57,8 +59,9 @@ public class ListFoodController {
     /**
      * 删除美食合集里的美食
      */
-    @RequestMapping(value = "/delete", method = RequestMethod.GET)
+    @RequestMapping(value = "/delete", method = RequestMethod.POST)
     public Object delete(HttpServletRequest request) {
+        AuthUtil.requirePerm("listFood:remove");
         String foodId = request.getParameter("foodId").trim();                 //美食id
         String foodListId = request.getParameter("foodListId").trim();        //美食合集id
         boolean flag = listFoodService.deleteByFoodIdAndFoodListId(Integer.parseInt(foodId), Integer.parseInt(foodListId));
@@ -75,6 +78,7 @@ public class ListFoodController {
      */
     @PostMapping("/change_vip_status/{id}/{isVip}")
     public SaResult updVipStatus(@PathVariable("id") String id, @PathVariable("isVip") Boolean isVip) {
+        AuthUtil.requirePerm("listFood:vip");
         int rows = listFoodService.updVipStatusById(id, isVip);
         return rows != 0 ? SaResult.ok("成功修改美食状态") : SaResult.error("修改VIP状态失败");
     }

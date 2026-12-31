@@ -4,7 +4,7 @@ import com.javaclimb.cate.domain.Consumer;
 import com.javaclimb.cate.service.ConsumerService;
 import com.javaclimb.cate.service.RegistrationCaptchaService;
 import com.javaclimb.cate.service.impl.RegistrationCaptchaServiceImpl;
-import com.javaclimb.cate.utils.CipherBean;
+import com.javaclimb.cate.utils.PasswordService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -29,9 +29,7 @@ class RegistrationCaptchaControllerTest {
         consumers = mock(ConsumerService.class);
         captchas = mock(RegistrationCaptchaService.class);
         ConsumerController controller = new ConsumerController();
-        CipherBean cipher = new CipherBean();
-        cipher.setKey("0123456789abcdef0123456789abcdef");
-        ReflectionTestUtils.setField(controller, "cipher", cipher);
+        ReflectionTestUtils.setField(controller, "passwordService", new PasswordService());
         ReflectionTestUtils.setField(controller, "consumerService", consumers);
         ReflectionTestUtils.setField(controller, "registrationCaptchaService", captchas);
         mvc = MockMvcBuilders.standaloneSetup(controller).build();
@@ -63,14 +61,12 @@ class RegistrationCaptchaControllerTest {
         when(consumers.insert(any(Consumer.class))).thenReturn(true);
         mvc.perform(post("/consumer/add").session(session)
                 .param("captchaId", "id").param("captchaCode", "2ABCD")
-                .param("username", "captcha-test").param("password", "test-password")
-                .param("sex", "1").param("phoneNum", "test-phone")
-                .param("email", "test@example.com").param("birth", "2000-01-01")
-                .param("introduction", "").param("location", "").param("avator", "/img/user.jpg"))
+                .param("username", "captcha-test").param("password", "test-password"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.code").value(1));
         ArgumentCaptor<Consumer> saved = ArgumentCaptor.forClass(Consumer.class);
         verify(consumers).insert(saved.capture());
         assertEquals("captcha-test", saved.getValue().getUsername());
+        org.junit.jupiter.api.Assertions.assertTrue(new PasswordService().matches("test-password", saved.getValue().getPassword()));
     }
 
     @Test

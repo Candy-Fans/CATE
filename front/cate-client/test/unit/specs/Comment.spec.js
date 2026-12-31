@@ -1,12 +1,12 @@
 import Vue from 'vue'
 import Comment from '@/components/Comment'
-import {getAllComment, getUserOfId} from '@/api/index'
+import {getAllComment, getPublicUserInfo} from '@/api/index'
 
 jest.mock('@/api/index', () => ({
   setComment: jest.fn(),
   setLike: jest.fn(),
   getAllComment: jest.fn(),
-  getUserOfId: jest.fn()
+  getPublicUserInfo: jest.fn()
 }))
 jest.mock('@/mixins', () => ({
   mixin: {
@@ -23,8 +23,8 @@ const comments = [
   {id: 142, userId: 53, content: '123456', createTime: '2026-10-26', up: 0}
 ]
 const users = {
-  44: {username: '6', avator: '/6.jpg'},
-  53: {username: 'a', avator: '/a.jpg'}
+  44: {username: 'not-public', nickname: '糖醋鱼', avatar: '/6.jpg'},
+  53: {nickname: '小吃货', avatar: '/a.jpg'}
 }
 
 function deferred () {
@@ -43,7 +43,7 @@ async function flush () {
 function rows (vm) {
   return Array.from(vm.$el.querySelectorAll('.popular')).map(row => ({
     content: row.querySelector('.content').textContent,
-    username: row.querySelector('.name').textContent,
+    nickname: row.querySelector('.name').textContent,
     image: row.querySelector('.popular-img img').getAttribute('src')
   }))
 }
@@ -54,9 +54,9 @@ describe('comment author display', () => {
   beforeEach(() => {
     jest.resetAllMocks()
     getAllComment.mockResolvedValue(comments)
-    getUserOfId.mockImplementation(id => Promise.resolve(users[id]))
+    getPublicUserInfo.mockImplementation(id => Promise.resolve(users[id]))
     const Constructor = Vue.extend(Object.assign({}, Comment, {
-      computed: {loginIn: () => true, userId: () => 53, avator: () => '/a.jpg', id: () => 33},
+      computed: {loginIn: () => true, userId: () => 53, avatar: () => '/a.jpg', id: () => 33},
       components: {
         'el-input': {render: h => h('textarea')},
         'el-button': {render (h) { return h('button', this.$slots.default) }}
@@ -70,7 +70,7 @@ describe('comment author display', () => {
   it('keeps authors attached to their comments when user requests finish out of order', async () => {
     const oldUser = deferred()
     const newUser = deferred()
-    getUserOfId.mockImplementation(id => id === 44 ? oldUser.promise : newUser.promise)
+    getPublicUserInfo.mockImplementation(id => id === 44 ? oldUser.promise : newUser.promise)
     vm.$mount()
     await flush()
     newUser.resolve(users[53])
@@ -78,9 +78,9 @@ describe('comment author display', () => {
     oldUser.resolve(users[44])
     await flush()
     expect(rows(vm)).toEqual([
-      {content: '好', username: '6', image: '/6.jpg'},
-      {content: '3', username: 'a', image: '/a.jpg'},
-      {content: '123456', username: 'a', image: '/a.jpg'}
+      {content: '好', nickname: '糖醋鱼', image: '/6.jpg'},
+      {content: '3', nickname: '小吃货', image: '/a.jpg'},
+      {content: '123456', nickname: '小吃货', image: '/a.jpg'}
     ])
   })
 
@@ -90,20 +90,20 @@ describe('comment author display', () => {
     getAllComment.mockResolvedValue([comments[2], comments[0], comments[1]])
     vm.getComment()
     await flush()
-    expect(rows(vm).map(row => [row.content, row.username])).toEqual([
-      ['123456', 'a'], ['好', '6'], ['3', 'a']
+    expect(rows(vm).map(row => [row.content, row.nickname])).toEqual([
+      ['123456', '小吃货'], ['好', '糖醋鱼'], ['3', '小吃货']
     ])
   })
 
   it('does not shift authors when an individual user request fails', async () => {
-    getUserOfId.mockImplementation(id => id === 44
+    getPublicUserInfo.mockImplementation(id => id === 44
       ? Promise.reject(new Error('unavailable')) : Promise.resolve(users[id]))
     vm.$mount()
     await flush()
     const displayed = rows(vm)
-    expect(displayed[0].username).toBe('用户信息暂不可用')
-    expect(displayed[1].username).toBe('a')
-    expect(displayed[2].username).toBe('a')
+    expect(displayed[0].nickname).toBe('用户信息暂不可用')
+    expect(displayed[1].nickname).toBe('小吃货')
+    expect(displayed[2].nickname).toBe('小吃货')
   })
 
   it('does not let a slower earlier list overwrite a newer refresh', async () => {
@@ -115,7 +115,7 @@ describe('comment author display', () => {
     await flush()
     earlier.resolve([comments[0]])
     await flush()
-    expect(rows(vm).map(row => [row.content, row.username])).toEqual([['123456', 'a']])
+    expect(rows(vm).map(row => [row.content, row.nickname])).toEqual([['123456', '小吃货']])
   })
 
   it('loads the new target when the same component is reused for another album', async () => {

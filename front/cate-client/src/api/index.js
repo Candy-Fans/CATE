@@ -1,11 +1,12 @@
-import Axios from 'axios'
 import {get, post} from './http'
+
+export const getIdentity = () => get('/auth/me')
 
 //============窗口相关================
 //查询窗口
 export const getAllFoodWindow = () => get(`foodWindow/allFoodWindow`)
 //根据东西餐厅查询窗口
-export const getFoodWindowOfSex = (sex) => get(`foodWindow/foodWindowOfSex?sex=${sex}`)
+export const getFoodWindowOfCanteen = (canteenCode) => get(`foodWindow/foodWindowOfCanteen?canteenCode=${canteenCode}`)
 
 //============美食相关================
 //根据窗口id查询美食
@@ -42,10 +43,15 @@ export const SignUp = (params) => post(`/consumer/add`, params)
 export const getRegistrationCaptcha = () => get('/consumer/captcha')
 //登录
 export const loginIn = (params) => post(`/consumer/login`, params)
-//根据用户id查询该用户的详细信息
-export const getUserOfId = (id) => get(`/consumer/selectByPrimaryKey?id=${id}`)
+//公开的昵称头像信息（评论区用）
+export const getPublicUserInfo = (id) => get(`/consumer/publicInfo?id=${id}`)
 //更新用户信息
 export const updateUserMsg = (params) => post(`/consumer/update`, params)
+export const updateAvatar = (id, file) => {
+  const data = new FormData()
+  data.append('file', file)
+  return post(`/consumer/updateConsumerPic?id=${id}`, data)
+}
 //退出登录
 export  const  logout = ()=>post(`/consumer/logout`)
 

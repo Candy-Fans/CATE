@@ -21,15 +21,17 @@
           </div>
         </div>
       </li>
+      <li v-if="canAccessAdmin"><a href="/admin/" class="admin-link">管理中心</a></li>
       <li v-show="!loginIn" :class="{active: item.name == activeName}" v-for="item in loginMsg" :key="item.path"
           @click="goPage(item.path,item.name)">
         {{ item.name }}
       </li>
     </ul>
     <div class="header-right" v-show="loginIn">
-      <div id='user'>
-        <img :src='attachImageUrl(avator)'>
-      </div>
+      <button id="user" type="button" :title="nickname">
+        <img :src="attachImageUrl(avatar)" alt="">
+        <span class="nickname">{{ nickname }}</span>
+      </button>
       <ul class="menu">
         <li v-for="(item,index) in menuList" :key="index" @click="goMenuList(item.path)">{{ item.name }}</li>
       </ul>
@@ -56,7 +58,9 @@ export default {
     ...mapGetters([
       'activeName',
       'loginIn',
-      'avator'
+      'canAccessAdmin',
+      'nickname',
+      'avatar'
     ])
   },
   created () {
@@ -101,19 +105,18 @@ export default {
     },
     //获取图片地址
     attachImageUrl (srcUrl) {
-      return srcUrl ? this.$store.state.configure.HOST + srcUrl : '../assets/img/user.jpg'
+      return this.$store.state.configure.HOST + (srcUrl || '/img/user.jpg')
     },
-    goMenuList (path) {
-      console.log('===>>>点击', path)
+    async goMenuList (path) {
       if (path === 0) {
-        //向后台发送 退出登录的请求
-        logout()
-        //清空所有的 缓存
-        sessionStorage.clear()
-        localStorage.clear()
-        this.$store.commit('setLoginIn', false)
-        this.$store.commit('setIsActive', false)
-        this.$router.go(0)
+        try {
+          await logout()
+        } finally {
+          localStorage.removeItem('satoken')
+          sessionStorage.removeItem('isActive')
+          window.location.replace('/#/')
+          window.location.reload()
+        }
       } else {
         this.$router.push({path: path})
       }
@@ -125,4 +128,5 @@ export default {
 
 <style lang="scss" scoped>
 @import '../assets/css/the-header.scss';
+.admin-link { color: inherit; text-decoration: none; }
 </style>

@@ -3,7 +3,7 @@ spring:
   datasource:
     type: com.alibaba.druid.pool.DruidDataSource
     driverClassName: com.mysql.cj.jdbc.Driver
-    url: ${CATE_DB_URL:jdbc:mysql://localhost:3306/cate?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8&sessionVariables=sql_mode='STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION'}
+    url: ${CATE_DB_URL:jdbc:mysql://localhost:3306/cate_demo_v112?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8&sessionVariables=sql_mode='STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION'}
     username: ${CATE_DB_USERNAME:root}
     password: ${CATE_DB_PASSWORD}
     #数据源其他配置
@@ -31,8 +31,10 @@ spring:
         enabled: true
       statViewServlet:
         enabled: true
+        # 只允许本机访问监控台
+        allow: 127.0.0.1
+        reset-enable: false
         # 设置白名单，不填则允许所有访问
-        allow:
         url-pattern: /druid/*
         # 控制台管理用户名和密码
         login-username: ${CATE_DRUID_USERNAME}

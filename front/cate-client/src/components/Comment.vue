@@ -4,7 +4,7 @@
             <h2>评论</h2>
             <div class="comment-msg">
                 <div class="comment-img">
-                    <img :src="attachImageUrl(avator)" height="50px">
+                    <img :src="attachImageUrl(avatar)" height="50px">
                     <!-- 评论区当前用户的头像 -->
                 </div>
                 <el-input class="comment-input" type="textarea" :rows="2" placeholder="请输入内容" v-model="textarea">
@@ -16,11 +16,11 @@
         <ul class="popular" v-for="(item,index) in commentList" :key="item.id">
             <li>
                 <div class="popular-img">
-                    <img :src="attachImageUrl(item.avator)">
+                    <img :src="attachImageUrl(item.avatar)">
                 </div>
                 <div class="popular-msg">
                     <ul>
-                        <li class="name">{{item.username}}</li>
+                        <li class="name">{{item.nickname}}</li>
                         <li class="time">{{item.createTime}}</li>
                         <li class="content">{{item.content}}</li>
                     </ul>
@@ -39,7 +39,7 @@
 <script>
 import {mixin} from '../mixins';
 import {mapGetters} from 'vuex';
-import {setComment,setLike,getAllComment,getUserOfId} from '../api/index';
+import {setComment,setLike,getAllComment,getPublicUserInfo} from '../api/index';
 
 export default {
     name: 'comment',
@@ -53,7 +53,7 @@ export default {
             'id',               //美食或美食合集id
             'loginIn',          //用户是否已登录
             'userId',           //当前登录用户id
-            'avator',           //当前登录用户头像
+            'avatar',           //当前登录用户头像
         ])
     },
     data(){
@@ -137,15 +137,15 @@ export default {
         },
         //获取用户的头像和昵称
         getUsers(id){
-            return getUserOfId(id)
+            return getPublicUserInfo(id)
                 .then(res => {
                         return {
-                            username: res && res.username ? res.username : '已注销用户',
-                            avator: res && res.avator ? res.avator : ''
+                            nickname: res && res.nickname ? res.nickname : '已注销用户',
+                            avatar: res && res.avatar ? res.avatar : ''
                         };
                     })
                     .catch(err =>{
-                        return {username: '用户信息暂不可用', avator: ''};
+                        return {nickname: '用户信息暂不可用', avatar: ''};
                     })
         },
         //给某一个评论点赞

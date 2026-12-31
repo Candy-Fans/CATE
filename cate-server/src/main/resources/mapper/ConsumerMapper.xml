@@ -5,16 +5,11 @@
 <mapper namespace="com.javaclimb.cate.dao.ConsumerMapper">
     <resultMap id="BaseResultMap" type="com.javaclimb.cate.domain.Consumer">
         <id column="id" jdbcType="INTEGER" property="id"/>
+        <result column="status" jdbcType="INTEGER" property="status"/>
         <result column="username" jdbcType="VARCHAR" property="username"/>
+        <result column="nickname" jdbcType="VARCHAR" property="nickname"/>
         <result column="password" jdbcType="VARCHAR" property="password"/>
-        <result column="sex" jdbcType="TINYINT" property="sex"/>
-        <result column="phone_num" jdbcType="CHAR" property="phoneNum"/>
-        <result column="email" jdbcType="CHAR" property="email"/>
-        <result column="birth" jdbcType="TIMESTAMP" property="birth"/>
-        <result column="introduction" jdbcType="VARCHAR"
-                property="introduction"/>
-        <result column="location" jdbcType="VARCHAR" property="location"/>
-        <result column="avator" jdbcType="VARCHAR" property="avator"/>
+        <result column="avatar" jdbcType="VARCHAR" property="avatar"/>
         <result column="create_time" jdbcType="TIMESTAMP"
                 property="createTime"/>
         <result column="update_time" jdbcType="TIMESTAMP"
@@ -23,115 +18,23 @@
     </resultMap>
 
     <sql id="Base_Column_List">
-        id
-        ,username,password,sex,phone_num,email,birth,introduction,location,avator,create_time,update_time
+        id, username, nickname, password, status, avatar, create_time, update_time
     </sql>
 
-    <insert id="insert" parameterType="com.javaclimb.cate.domain.Consumer">
-        insert into consumer
-        <trim prefix="(" suffix=")" suffixOverrides=",">
-            <if test="id != null">
-                id,
-            </if>
-            <if test="username != null">
-                username,
-            </if>
-            <if test="password != null">
-                password,
-            </if>
-            <if test="sex != null">
-                sex,
-            </if>
-            <if test="phoneNum != null">
-                phone_num,
-            </if>
-            <if test="email != null">
-                email,
-            </if>
-            <if test="birth != null">
-                birth,
-            </if>
-            <if test="introduction != null">
-                introduction,
-            </if>
-            <if test="location != null">
-                location,
-            </if>
-            <if test="avator != null">
-                avator,
-            </if>
-            create_time,update_time,
-        </trim>
-        <trim prefix=" values (" suffix=")" suffixOverrides=",">
-            <if test="id != null">
-                #{id},
-            </if>
-            <if test="username != null">
-                #{username},
-            </if>
-            <if test="password != null">
-                #{password},
-            </if>
-            <if test="sex != null">
-                #{sex},
-            </if>
-            <if test="phoneNum != null">
-                #{phoneNum},
-            </if>
-            <if test="email != null">
-                #{email},
-            </if>
-            <if test="birth != null">
-                #{birth},
-            </if>
-            <if test="introduction != null">
-                #{introduction},
-            </if>
-            <if test="location != null">
-                #{location},
-            </if>
-            <if test="avator != null">
-                #{avator},
-            </if>
-            now(),now(),
-        </trim>
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id" parameterType="com.javaclimb.cate.domain.Consumer">
+        INSERT INTO consumer (username, nickname, password) VALUES (#{username}, #{nickname}, #{password})
     </insert>
 
     <update id="update" parameterType="com.javaclimb.cate.domain.Consumer">
-        update consumer
+        UPDATE consumer
         <set>
-            <if test="username != null">
-                username = #{username},
-            </if>
-            <if test="password != null">
-                password = #{password},
-            </if>
-            <if test="sex != null">
-                sex = #{sex},
-            </if>
-            <if test="phoneNum != null">
-                phone_num = #{phoneNum},
-            </if>
-            <if test="email != null">
-                email = #{email},
-            </if>
-            <if test="birth != null">
-                birth = #{birth},
-            </if>
-            <if test="introduction != null">
-                introduction = #{introduction},
-            </if>
-            <if test="location != null">
-                location = #{location},
-            </if>
-            <if test="avator != null">
-                avator = #{avator},
-            </if>
-            update_time = now(),
+            <if test="nickname != null">nickname = #{nickname},</if>
+            <if test="password != null">password = #{password},</if>
+            <if test="avatar != null">avatar = #{avatar},</if>
+            update_time = now()
         </set>
-        where id = #{id}
+        WHERE id = #{id}
     </update>
-
 
     <delete id="delete" parameterType="java.lang.Integer">
         delete
@@ -147,11 +50,31 @@
         where id=#{id}
     </select>
 
-    <select id="allConsumer" resultMap="BaseResultMap">
-        select
-        <include refid="Base_Column_List"/>
-        from consumer
+    <resultMap id="AccountList" type="com.javaclimb.cate.domain.Consumer" extends="BaseResultMap">
+        <collection property="roleNames" ofType="java.lang.String">
+            <result column="role_name"/>
+        </collection>
+    </resultMap>
+
+    <select id="allConsumer" resultMap="AccountList">
+        SELECT u.id, u.username, u.nickname, u.status, u.avatar, u.create_time, u.update_time, r.role_name
+          FROM consumer u LEFT JOIN user_role ur ON ur.user_id = u.id
+          LEFT JOIN `role` r ON r.id = ur.role_id AND r.status = 0
+          <!-- 仅列表隐藏重复的基础身份；历史多角色仍逐一展示，不改变实际授权。 -->
+           AND (r.role_key != 'user' OR NOT EXISTS (
+               SELECT 1 FROM user_role other_ur JOIN `role` other_r ON other_r.id = other_ur.role_id
+                WHERE other_ur.user_id = u.id AND other_r.status = 0 AND other_r.role_key != 'user'
+           ))
+         ORDER BY u.id, r.id
     </select>
+
+    <select id="selectStatus" resultType="java.lang.Integer">
+        SELECT status FROM consumer WHERE id = #{id}
+    </select>
+
+    <update id="updateStatus">
+        UPDATE consumer SET status = #{status}, update_time = NOW() WHERE id = #{id}
+    </update>
 
     <select id="verifyPassword" resultType="java.lang.Integer"
             parameterType="java.util.HashMap">
@@ -175,28 +98,5 @@
         from consumer
         where username=#{username} And password=#{password}
     </select>
-    <select id="getUserWithPhoneNum"
-            resultMap="BaseResultMap">
-        select
-        <include refid="Base_Column_List"/>
-        from consumer
-        where phone_num=#{phoneNum}
-    </select>
 
 </mapper>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

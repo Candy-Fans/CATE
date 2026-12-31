@@ -1,4 +1,4 @@
-# CATE 校园美食点评系统
+# CATE 1.1.3 校园美食点评系统
 
 CATE 是一个前后端分离的校园美食点评学习项目，由 Spring Boot 后端、用户端和管理端组成。用户可以浏览、搜索、收藏、评论和评分，管理员可以维护菜品、食堂窗口、美食合集及用户内容。
 
@@ -10,6 +10,16 @@ CATE 是一个前后端分离的校园美食点评学习项目，由 Spring Boot
 - 菜品、食堂窗口、美食合集、推荐美食浏览
 - 搜索、收藏、评论和评分
 - 菜品、窗口、合集、用户及评论管理
+
+## 账号资料（1.1.3）
+
+注册和后台添加用户只填登录账号、密码、确认密码和图片验证码。确认密码只在前端比对，昵称由系统自动生成。
+
+- **登录账号 `username`**：新账号须为 3–20 位，以英文字母开头，后续可用英文字母、数字、下划线或短横线。统一转为小写，不区分大小写，不能重复或修改。旧账号仍可使用原登录名和密码，不受新格式限制。
+- **公开昵称 `nickname`**：2–20 个汉字、英文字母、数字、下划线或短横线，可重复，不可仅含符号或使用「官方」「管理员」「客服」等保留称谓。点击头像 → 设置 → 基本资料可修改昵称和头像。评论区只获取昵称和头像，不公开登录账号。
+- **用户管理**：可按登录账号或昵称搜索，编辑时不能更改登录账号。分配身份、停用或删除时以登录账号区分同名用户。
+
+`consumer` 包含 `id`、`username`、`nickname`、`password`、`avatar`、`status`、`create_time`、`update_time`。头像上传目录仍为 `avatorImages`。1.1.3 在 1.1.2 的库中新增昵称，为已有账号填入「美食用户 + ID」，不改变账号、角色或业务关联。
 
 ## 注册验证码
 
@@ -48,7 +58,10 @@ CATE/
 │   ├── cate-client/      # 用户端
 │   └── cate-manage/      # 管理端
 ├── docs/images/          # README 截图
-├── cate.sql              # 数据库结构和演示数据
+├── cate-v112.sql         # 1.1.2 基础库（仅首次导入）
+├── deploy/mysql/02-nickname.sql  # 1.1.3 增量脚本，可重复执行
+├── cate-v11.sql          # 1.1 旧版参考，保留原始脚本
+├── cate.sql              # 旧版 1.0 参考，不用于 1.1
 └── .env.example          # 后端环境变量示例
 ```
 
@@ -80,7 +93,36 @@ npm -v
 
 ## 快速开始
 
-### 更简单：Docker 一键运行
+### 1.1.3 统一登录（从源码运行）
+
+**已有 1.1.2 数据卷**：请先按 [Docker 升级步骤](docs/DOCKER.md#upgrade-113) 执行增量脚本。已有卷不会自动运行初始化脚本。
+
+**全新部署**：在项目根目录执行：
+
+```bash
+docker compose up --build --detach --wait
+```
+
+只打开 <http://localhost:8081/>。所有账号共用一个登录页面，登录后进入首页；有权限的用户点击「管理中心」进入 `/admin/`，可返回首页，不需要再次登录。退出会同时清除同源页面的登录状态。
+
+| 演示账号 | 角色 | 用途 |
+| --- | --- | --- |
+| `student` | 普通用户 | 浏览、收藏、评论、评分 |
+| `guest` | 只读管理员 | 可查看业务菜单，不可管理业务数据 |
+| `ops` | 运营 | 可维护窗口、菜品等业务内容 |
+| `demo-admin` | 超级管理员 | 另可进入系统管理，修改其他用户身份、启停账号及配置菜单 |
+
+演示密码均为 `123456`，仅限本地演示。注册账号只获得 `user` 角色。后台访问需 `admin:access` 加对应菜单/操作权限；角色变化后接口立即按新权限判断，刷新页面更新入口。停用账号会注销会话。系统保护最后一个可用超管。
+
+在「系统管理 → 用户管理 → 修改身份」中单选身份并确认。所有账号自动保留 `user` 基础角色，另可选择至多一个启用的管理角色。选择「普通用户」会撤销管理角色。历史多角色账号不自动迁移，原授权继续生效，确认新身份后才整体替换。上表仅列出新库的初始身份。
+
+当前账号标有「本人」，不能自行修改身份、停用或删除自己，也不能被批量删除选中。若需交接超管权限，请先授权另一账号并验证其可登录管理中心，再由对方修改原账号的身份。
+
+在 Apple Silicon 上，Docker 构建用户端时通过 Linux/amd64 构建阶段使用旧版 node-sass 的预编译包，运行阶段仍使用本机架构。
+
+源码版使用独立 Compose 项目 `cate-v11`、数据卷 `mysql-v112-data` 和库 `cate_demo_v112`，不导入 1.1.2 之前的旧库。请勿把 `CATE_DB_URL` 指向旧库。1.0 和 1.1 默认占用相同的前台端口，如需并行运行，请为新版设置不同的 `CATE_CLIENT_PORT`。
+
+### 旧版 1.0.0 已发布镜像（不含本次升级）
 
 只需安装并启动 Docker Desktop，然后执行：
 
@@ -98,13 +140,9 @@ docker compose -f compose.release.yaml up --pull always --detach --wait
 不想克隆源码时，只需下载根目录的 [compose.release.yaml](compose.release.yaml)，放入空文件夹后执行同一条启动命令。
 当前镜像已在 Linux/amd64 环境验证。默认配置用于本机体验，源码构建、镜像更新、离线分享、改端口和常见问题见 [Docker 部署与分享说明](docs/DOCKER.md)。
 
-如果修改了源码，需要构建并运行自己的版本，在项目根目录执行：
+以下为 **1.1.3** 不用 Docker 时的本机开发环境安装步骤。macOS 已按 `start-local.sh` 中的路径安装 JDK、Node、MySQL 和前端依赖后，也可配置本地数据库凭据并执行 `./start-local.sh`；脚本只在 `cate_demo_v112` 尚不存在时创建并导入基础库，之后自动执行可重复的昵称脚本。
 
-```bash
-docker compose up --build --detach --wait
-```
-
-以下是不用 Docker 时的原生开发环境安装步骤
+本机 `start-local.sh` 可读取项目根目录的 `.env.local`（已被 Git 忽略）。首次配置可复制 `.env.example` 并替换示例值，每行写 `变量名=值`，无需引号；已有环境变量优先。脚本固定使用本机 `cate_demo_v112`。
 
 ### 1. 克隆项目
 
@@ -126,18 +164,19 @@ mysql -u root -p
 输入 MySQL 密码后，在 MySQL 命令行中依次执行：
 
 ```sql
-CREATE DATABASE IF NOT EXISTS cate
+CREATE DATABASE cate_demo_v112
   DEFAULT CHARACTER SET utf8mb4
   COLLATE utf8mb4_general_ci;
 
-USE cate;
-SOURCE cate.sql;
+USE cate_demo_v112;
+SOURCE cate-v112.sql;
+SOURCE deploy/mysql/02-nickname.sql;
 EXIT;
 ```
 
-导入成功后应存在 `admin`、`consumer`、`food`、`food_window` 等数据表。
+导入成功后应存在 `user_role`、`consumer`、`food`、`food_window` 等数据表。
 
-> `cate.sql` 会重建同名数据表。请勿直接导入到存有重要数据的数据库中。
+> 完整流程仅用于全新空库。已有 1.1.2 库请先备份并停止后端，只执行 `SOURCE deploy/mysql/02-nickname.sql;`，不要重新导入基础库。旧版 `cate.sql` 含删表语句，不要用于升级。
 
 ### 3. 配置后端环境变量
 
@@ -153,7 +192,7 @@ EXIT;
 | `CATE_DRUID_PASSWORD` | `your_druid_password` | Druid 监控页密码 |
 | `CATE_CIPHER_KEY` | `0123456789abcdef0123456789abcdef` | 本地演示数据使用的加密密钥 |
 
-默认数据库地址为 `localhost:3306/cate`。只有数据库地址不同时，才需要额外设置 `CATE_DB_URL`，完整格式可参考 [.env.example](.env.example)。
+默认数据库地址为 `localhost:3306/cate_demo_v112`。只有数据库地址不同时，才需要额外设置 `CATE_DB_URL`，完整格式可参考 [.env.example](.env.example)。
 
 #### Windows PowerShell
 
@@ -213,11 +252,11 @@ npm install
 npm run dev
 ```
 
-管理端地址：<http://localhost:8080>
+管理端内部开发服务监听 `127.0.0.1:8090`，无需直接打开；用户端代理 `/admin/` 到此服务，代理 `/api/` 到后端。
 
 本地演示管理员：
 
-- 用户名：`demo-admin`
+- 登录账号：`demo-admin`
 - 密码：`123456`
 
 ### 6. 启动用户端
@@ -232,7 +271,7 @@ npm run dev
 
 用户端地址：<http://localhost:8081>
 
-数据库没有预置普通用户，请在用户端注册一个本地测试账号。
+可用普通用户 `student` 登录或自行注册。
 
 `npm install` 只需在首次运行或依赖发生变化时执行。日常开发通常只需运行 `npm run dev`。
 
@@ -264,10 +303,10 @@ npm run dev
 | 服务 | 地址 |
 | --- | --- |
 | 后端 API | <http://localhost:8888> |
-| 管理端 | <http://localhost:8080> |
+| 管理中心 | <http://localhost:8081/admin/> |
 | 用户端 | <http://localhost:8081> |
 | Druid 监控 | <http://localhost:8888/druid/> |
-| MySQL | `localhost:3306/cate` |
+| MySQL | `localhost:3306/cate_demo_v112` |
 
 ## 日常启动顺序
 
@@ -303,6 +342,10 @@ cd front/cate-client
 npm run build
 ```
 
+## 1.1.3 回归检查
+
+配置上述后端变量后，在 `cate-server/` 下执行 `mvn clean package`。仅在独立、刚初始化的 `cate_demo_v112` 测试库上使用 `CATE_V11_INTEGRATION=true mvn test` 启用事务回滚的集成测试。它覆盖账号格式、昵称与隐私、旧账号兼容、注册默认角色、动态授权、停用及退出、超管保护、窗口筛选和个人互动。两个前端分别执行 `npm run unit -- --runInBand --coverage=false`、`npm run build`。
+
 ## 常见问题
 
 ### `mysql`、`mvn`、`java`、`node` 或 `npm` 无法识别
@@ -318,7 +361,7 @@ npm run build
 依次确认：
 
 1. MySQL 已启动并监听 `3306` 端口。
-2. `cate` 数据库已经创建并导入 `cate.sql`。
+2. `cate_demo_v112` 数据库已经创建并依次执行 `cate-v112.sql` 和 `deploy/mysql/02-nickname.sql`。
 3. `CATE_DB_USERNAME` 和 `CATE_DB_PASSWORD` 与本机 MySQL 一致。
 4. 非默认数据库地址已经通过 `CATE_DB_URL` 配置。
 
@@ -328,7 +371,7 @@ npm run build
 
 ### 端口被占用
 
-默认端口为后端 `8888`、管理端 `8080`、用户端 `8081`。请关闭占用端口的进程，或修改对应模块的端口配置后再启动。
+默认端口为后端 `8888`、管理端内部服务 `8090`、用户端 `8081`。请关闭占用端口的进程，或修改对应模块的端口配置后再启动。
 
 ## 数据与安全说明
 

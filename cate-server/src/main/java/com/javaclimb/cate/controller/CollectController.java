@@ -6,6 +6,7 @@ import com.javaclimb.cate.domain.Recommend;
 import com.javaclimb.cate.domain.Food;
 import com.javaclimb.cate.service.CollectService;
 import com.javaclimb.cate.service.FoodService;
+import com.javaclimb.cate.utils.AuthUtil;
 import com.javaclimb.cate.utils.Consts;
 import org.apache.mahout.cf.taste.common.TasteException;
 import org.apache.mahout.cf.taste.impl.common.FastByIDMap;
@@ -57,6 +58,13 @@ public class CollectController {
             jsonObject.put(Consts.MSG, "收藏美食为空");
             return jsonObject;
         }
+        if (userId == null || userId.trim().isEmpty()) {
+            jsonObject.put(Consts.CODE, 0);
+            jsonObject.put(Consts.MSG, "用户信息缺失");
+            return jsonObject;
+        }
+        // 只能给自己收藏
+        AuthUtil.requireSelf(Integer.valueOf(userId.trim()));
         if (collectService.existFoodId(Integer.parseInt(userId), Integer.parseInt(foodId))) {
             jsonObject.put(Consts.CODE, 2);
             jsonObject.put(Consts.MSG, "已收藏");
@@ -81,30 +89,36 @@ public class CollectController {
     }
 
     /**
-     * 删除收藏
+     * 删除收藏（只能删自己的，管理员可代删）
      */
-    @RequestMapping(value = "/delete", method = RequestMethod.GET)
+    @RequestMapping(value = "/delete", method = RequestMethod.POST)
     public Object deleteCollect(HttpServletRequest request) {
         String userId = request.getParameter("userId");           //用户id
         String foodId = request.getParameter("foodId");           //美食id
+        if (userId == null || userId.trim().isEmpty()) {
+            throw new IllegalArgumentException("用户信息缺失");
+        }
+        AuthUtil.requireSelfOrPerm(Integer.valueOf(userId.trim()), "collect:remove");
         boolean flag = collectService.deleteByUserIdFoodId(Integer.parseInt(userId), Integer.parseInt(foodId));
         return flag;
     }
 
     /**
-     * 查询所有收藏
+     * 查询所有收藏（仅管理员）
      */
     @RequestMapping(value = "/allCollect", method = RequestMethod.GET)
     public Object allCollect(HttpServletRequest request) {
+        AuthUtil.requirePerm("collect:list");
         return collectService.allCollect();
     }
 
     /**
-     * 查询某个用户的收藏列表
+     * 查询某个用户的收藏列表（本人或管理员）
      */
     @RequestMapping(value = "/collectOfUserId", method = RequestMethod.GET)
     public Object collectOfUserId(HttpServletRequest request) {
         String userId = request.getParameter("userId");          //用户id
+        AuthUtil.requireSelfOrPerm(Integer.valueOf(userId), "collect:list");
         return collectService.collectOfUserId(Integer.parseInt(userId));
     }
 
@@ -113,37 +127,26 @@ public class CollectController {
      */
     @RequestMapping(value = "/topRecommendOfUserId", method = RequestMethod.GET)
     public Object topRecommendOfUserId(HttpServletRequest request) {
-        String uId = request.getParameter("userId");
-        System.out.println("当前用户：" + uId);
-        Long userId = 0l;//用户id
-        if (!"null".equals(uId)) {
-            userId = Long.parseLong(uId);
+        Integer userId = AuthUtil.userId();
+        AuthUtil.requireSelf(Integer.valueOf(request.getParameter("userId")));
+        List<Recommend> allRecommend = new ArrayList<>();
+        boolean hasFavorites = false;
+        for (Collect item : collectService.allCollect()) {
+            if (item.getFoodId() == null || item.getUserId() == null) continue;
+            if (userId.equals(item.getUserId())) hasFavorites = true;
+            Recommend r = new Recommend();
+            r.setUserId(item.getUserId().longValue());
+            r.setFoodId(item.getFoodId().longValue());
+            r.setCommend(1);
+            allRecommend.add(r);
         }
-        if (userId != 0l) {
-            // 查到所有用户的收藏列表
-            List<Collect> list = collectService.allCollect();
-            //把收藏列表每一项的用户、美食提取出来放到新的list
-            List<Recommend> allRecommend = new ArrayList<Recommend>();
-            List<Long> cfItemIds = new ArrayList<Long>();
-            for (Collect col : list) {
-                Recommend r = new Recommend();
-                r.setUserId(col.getUserId().longValue());
-                r.setFoodId(col.getFoodId().longValue());
-                r.setCommend(1);
-                allRecommend.add(r);
-            }
-            DataModel dataModel = getDadaModel(allRecommend);
-            cfItemIds = baseItem(Integer.valueOf(uId), dataModel);
-            if (cfItemIds != null) {
-                List<Food> ls = new ArrayList<Food>();
-                for (Long l : cfItemIds) {
-                    Food s = foodService.selectByPrimaryKey(l.intValue());
-                    ls.add(s);
-                }
-                return ls;
-            }
+        if (!hasFavorites) return Collections.emptyList();
+        List<Long> ids = baseItem(userId, getDadaModel(allRecommend));
+        List<Food> foods = new ArrayList<>();
+        if (ids != null) {
+            for (Long id : ids) foods.add(foodService.selectByPrimaryKey(id.intValue()));
         }
-        return null;
+        return foods;
     }
 
     /**

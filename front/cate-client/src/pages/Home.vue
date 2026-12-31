@@ -63,7 +63,7 @@ export default {
    this.getTopFood();
    this.getFoodList();
    this.getFoodWindow();
-   this.getRecommend(this.userId);
+   if (this.userId) this.getRecommend(this.userId);
   },
   methods: {
     getTopFood(){                      //获取点击次数前十条美食
@@ -89,7 +89,7 @@ export default {
     },
     getRecommend(userId){                      //获取前五个推荐美食
       topRecommend(userId).then((res) => {
-        this.foodsList[3].list = res;
+        this.foodsList[3].list = res || [];
       }).catch((err) => {
         console.log(err);
       })

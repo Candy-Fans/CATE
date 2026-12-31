@@ -15,12 +15,18 @@ yarn-error.log*
 *.iml
 
 # Runtime files
+logs/
+coverage/
+*.pid
 *.log
 *.err
 
 # User-uploaded content
 cate-server/avatorImages/*
 !cate-server/avatorImages/.gitkeep
+
+# Superpowers 进度
+.superpowers/
 
 # OS
 .DS_Store

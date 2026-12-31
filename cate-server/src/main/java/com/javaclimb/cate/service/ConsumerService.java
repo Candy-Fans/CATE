@@ -23,6 +23,12 @@ public interface ConsumerService {
      */
     public boolean delete(Integer id);
 
+    void assignRoles(Integer userId, List<Integer> roleIds);
+
+    List<Integer> roleIds(Integer userId);
+
+    void setStatus(Integer userId, Integer status);
+
     /**
      * 根据主键查询整个对象
      */

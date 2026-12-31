@@ -10,8 +10,8 @@ public class FoodWindow implements Serializable {
     private Integer id;
     /*名字*/
     private String name;
-    /*性别*/
-    private Byte sex;
+    /*所属餐厅*/
+    private Byte canteenCode;
     /*头像*/
     private String pic;
     /*简介*/
@@ -33,12 +33,12 @@ public class FoodWindow implements Serializable {
         this.name = name;
     }
 
-    public Byte getSex() {
-        return sex;
+    public Byte getCanteenCode() {
+        return canteenCode;
     }
 
-    public void setSex(Byte sex) {
-        this.sex = sex;
+    public void setCanteenCode(Byte canteenCode) {
+        this.canteenCode = canteenCode;
     }
 
     public String getPic() {

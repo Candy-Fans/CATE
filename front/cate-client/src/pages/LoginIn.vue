@@ -2,15 +2,14 @@
   <div>
     
     <div class="signUp">
-      <el-tabs class="login-tab" v-model="activeName" type="border-card"
-               @tab-click="handleClick">
-        <el-tab-pane label="帐号密码登录" name="account">
+      <el-tabs class="login-tab" v-model="activeName" type="border-card">
+        <el-tab-pane label="账号密码登录" name="account">
           <div class="signUp-head">
-            <span>帐号登录</span>
+            <span>账号登录</span>
           </div>
-          <el-form :model="loginForm" ref="loginForm" label-width="70px" class="demo-ruleForm" :rules="rules">
-            <el-form-item prop="username" label="用户名">
-              <el-input v-model="loginForm.username" placeholder="用户名"></el-input>
+          <el-form :model="loginForm" ref="loginForm" label-width="90px" class="demo-ruleForm" :rules="rules">
+            <el-form-item prop="username" label="登录账号">
+              <el-input v-model="loginForm.username" placeholder="登录账号"></el-input>
             </el-form-item>
             <el-form-item prop="password" label="密码">
               <el-input type="password" v-model="loginForm.password" placeholder="密码"></el-input>
@@ -31,7 +30,7 @@
 <script>
 
 import {mixin} from '../mixins'
-import {loginIn} from '../api/index'
+import {loginIn, getIdentity} from '../api/index'
 
 export default {
   name: 'login-in',
@@ -40,15 +39,15 @@ export default {
   },
   data () {
     return {
-      //默认使用帐号登录的方式
+      //默认使用账号登录的方式
       activeName: 'account',
       loginForm: {
-        username: '',       //用户名
+        username: '',       //登录账号
         password: '',       //密码
       },
       rules: {
         username: [
-          {required: true, trigger: 'blur', message: '请输入用户名'}
+          {required: true, trigger: 'blur', message: '请输入登录账号'}
         ],
         password: [
           {required: true, trigger: 'blur', message: '请输入密码'}
@@ -69,22 +68,20 @@ export default {
       params.append('username', this.loginForm.username)
       params.append('password', this.loginForm.password)
       loginIn(params)
-        .then(res => {
+        .then(async res => {
           if (res.code !== 200) {
             _this.notify(res.msg, 'error')
           } else {
-            _this.notify('登录成功', 'success')
+            const {data} = await getIdentity()
+            _this.$store.commit('setIdentity', data)
             _this.$store.commit('setLoginIn', true)
-            _this.$store.commit('setUserId', res.data.id)
-            _this.$store.commit('setUsername', res.data.username)
-            _this.$store.commit('setAvator', res.data.avator)
-            console.log("---------------",res.data)
+            _this.notify('登录成功', 'success')
             _this.changeIndex('首页')
             _this.$router.push({path: '/'})
           }
         })
         .catch(err => {
-          _this.notify('用户名或密码错误', 'error')
+          if (err.status !== 403) _this.notify('登录失败，请检查网络后重试', 'error')
         })
     },
     goSignUp () {

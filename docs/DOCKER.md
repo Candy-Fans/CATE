@@ -2,7 +2,32 @@
 
 这份说明只要求安装 Docker（Windows/macOS 使用 Docker Desktop），不需要在电脑上安装 Java、Maven、Node.js 或 MySQL。先确认 `docker version` 同时显示 Client 和 Server。
 
-## 1. 快速体验：直接运行已发布镜像（推荐）
+## CATE 1.1.3：统一入口，仅源码版
+
+全新部署在项目根目录运行 `docker compose up --build --detach --wait`。只公开 8081 端口：`/` 为用户端、`/admin/` 为管理中心、`/api/` 为代理。演示账号及角色见根目录 README。MySQL 依次使用 `cate-v112.sql`、`deploy/mysql/02-nickname.sql` 首次初始化独立的 `cate_demo_v112`，项目名 `cate-v11`，数据卷 `mysql-v112-data`。使用 `docker compose down` 停止，保留卷。新版只需调整 `CATE_CLIENT_PORT`，不读取 `CATE_MANAGE_PORT`。
+
+<a id="upgrade-113"></a>
+### 从已有 1.1.2 数据卷升级
+
+先备份 `cate_demo_v112`。确认使用原项目和相同的数据库凭据。已有卷不会重新执行 MySQL 初始化目录，先启动数据库并确认其可连接，再执行增量脚本；缺少 `nickname` 时新版健康检查暂时不会通过。以下命令用于 Bash 或 zsh：
+
+```bash
+docker compose build
+docker compose stop web backend
+docker compose up -d --no-build mysql
+# 等待 MySQL 启动；下面的查询应成功，若未就绪请稍后重试。
+docker compose exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" mysql -u "$MYSQL_USER" "$MYSQL_DATABASE" -e "SELECT avatar FROM consumer LIMIT 0"'
+docker compose exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" mysql --default-character-set=utf8mb4 -u "$MYSQL_USER" "$MYSQL_DATABASE"' < deploy/mysql/02-nickname.sql
+docker compose up -d --no-build --wait
+```
+
+脚本只为缺失昵称的用户填入默认值，可重复执行。不要重新导入 `cate-v112.sql` 或删除原卷。后端重启后请重新登录。
+
+---
+
+以下发布、离线分享、双端口和旧数据卷说明针对 **1.0.0**。`compose.release.yaml` 没有包含 1.1 的功能，不能用它替代新版源码部署。
+
+## 1. 旧版体验：直接运行已发布镜像
 
 安装并启动 Docker 后执行：
 
@@ -30,7 +55,7 @@ docker compose -f compose.release.yaml up --pull always --detach --wait
 
 浏览器通过同源地址访问接口和图片，换成服务器 IP 时无需修改前端代码。数据库和后端不向宿主机发布端口，不会占用本机的 3306 或 8888。
 
-## 2. 修改源码后构建运行
+## 2. 修改源码后构建运行（当前源码为 1.1）
 
 将本次 Docker 文件和前端配置改动提交、推送到自己的仓库。接收者只需安装 Docker，然后执行：
 

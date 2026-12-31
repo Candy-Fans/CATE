@@ -3,6 +3,7 @@ package com.javaclimb.cate.controller;
 import com.alibaba.fastjson.JSONObject;
 import com.javaclimb.cate.domain.Comment;
 import com.javaclimb.cate.service.CommentService;
+import com.javaclimb.cate.utils.AuthUtil;
 import com.javaclimb.cate.utils.Consts;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -33,6 +34,9 @@ public class CommentController {
         String foodListId = request.getParameter("foodListId");   //美食合集id
         String foodWindowId = request.getParameter("foodWindowId");   //窗口id
         String content = request.getParameter("content").trim();         //评论内容
+
+        // 只能以自己的身份评论
+        AuthUtil.requireSelf(Integer.valueOf(userId));
 
         //保存到评论的对象中
         Comment comment = new Comment();
@@ -71,6 +75,14 @@ public class CommentController {
         String foodWindowId = request.getParameter("foodWindowId").trim();   //窗口id
         String content = request.getParameter("content").trim();         //评论内容
 
+        // 以库中评论的归属为准，避免冒用他人评论 id
+        Comment existing = commentService.selectByPrimaryKey(Integer.parseInt(id));
+        if (existing == null) {
+            throw new IllegalArgumentException("评论不存在");
+        }
+        AuthUtil.requireSelf(existing.getUserId());
+        userId = String.valueOf(existing.getUserId());
+
         //保存到评论的对象中
         Comment comment = new Comment();
         comment.setId(Integer.parseInt(id));
@@ -105,10 +117,11 @@ public class CommentController {
     }
 
     /**
-     * 删除评论
+     * 删除评论（仅管理员）
      */
-    @RequestMapping(value = "/delete",method = RequestMethod.GET)
+    @RequestMapping(value = "/delete",method = RequestMethod.POST)
     public Object deleteComment(HttpServletRequest request){
+        AuthUtil.requirePerm("comment:remove");
         String id = request.getParameter("id").trim();          //主键
         boolean flag = commentService.delete(Integer.parseInt(id));
         return flag;
@@ -128,6 +141,7 @@ public class CommentController {
      */
     @RequestMapping(value = "/allComment",method = RequestMethod.GET)
     public Object allComment(HttpServletRequest request){
+        AuthUtil.requirePerm("comment:list");
         return commentService.allComment();
     }
 
