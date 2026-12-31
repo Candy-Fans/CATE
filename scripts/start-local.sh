@@ -1,9 +1,9 @@
 #!/bin/bash
-# CATE 1.1.3 本地开发环境一键启动（macOS）
+# CATE 本地开发环境一键启动（macOS）
 set -e
 # 依赖：JDK 8、Maven、Node.js 14、MySQL 8（本机安装路径见下方变量）
 
-ROOT="$(cd "$(dirname "$0")" && pwd)"
+ROOT="$(cd "$(dirname "$0")/.." && pwd -P)"
 export JAVA_HOME=/Library/Java/JavaVirtualMachines/jdk-1.8.jdk/Contents/Home
 export PATH="$JAVA_HOME/bin:$HOME/tools/apache-maven-3.9.9/bin:$HOME/.nvm/versions/node/v14.21.3/bin:/opt/homebrew/opt/mysql@8.0/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 
@@ -46,15 +46,22 @@ else
   echo "[1/3] 启动 MySQL ..."
   nohup /opt/homebrew/opt/mysql@8.0/bin/mysqld_safe --datadir=/opt/homebrew/var/mysql </dev/null >/dev/null 2>&1 &
   for i in $(seq 1 30); do port_in_use 3306 && break; sleep 1; done
-  port_in_use 3306 && echo "      MySQL 已就绪" || echo "      MySQL 启动失败，请手动检查"
+  port_in_use 3306 || { echo "MySQL 启动失败，请手动检查" >&2; exit 1; }
 fi
 
-db() { MYSQL_PWD="$CATE_DB_PASSWORD" mysql --protocol=tcp -h 127.0.0.1 -P 3306 -u "$CATE_DB_USERNAME" "$@"; }
-if [ -z "$(db -Nse "SELECT SCHEMA_NAME FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = 'cate_demo_v112'")" ]; then
+db() { MYSQL_PWD="$CATE_DB_PASSWORD" mysql --default-character-set=utf8mb4 --protocol=tcp -h 127.0.0.1 -P 3306 -u "$CATE_DB_USERNAME" "$@"; }
+schema=$(db -Nse "SELECT SCHEMA_NAME FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = 'cate_demo_v112'")
+if [ -z "$schema" ]; then
   db -e 'CREATE DATABASE cate_demo_v112 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci'
-  db cate_demo_v112 < "$ROOT/cate-v112.sql"
+  db cate_demo_v112 < "$ROOT/sql/cate.sql"
+else
+  # 已有库不重复导入。只对具有 1.1.2 统一账号结构且缺少非空昵称的库补迁移。
+  db cate_demo_v112 -e 'SELECT avatar FROM consumer LIMIT 0; SELECT canteen_code FROM food_window LIMIT 0; SELECT user_id FROM user_role LIMIT 0;'
+  nullable=$(db cate_demo_v112 -Nse "SELECT is_nullable FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='consumer' AND column_name='nickname'")
+  if [ "$nullable" != NO ]; then
+    db cate_demo_v112 < "$ROOT/sql/migrations/V1.1.3__add_nickname.sql"
+  fi
 fi
-db cate_demo_v112 < "$ROOT/deploy/mysql/02-nickname.sql"
 db cate_demo_v112 -e 'SELECT avatar, nickname FROM consumer LIMIT 0; SELECT canteen_code FROM food_window LIMIT 0; SELECT user_id FROM user_role LIMIT 0;'
 
 echo "[2/3] 构建并启动后端 ..."
@@ -74,7 +81,7 @@ PORT=8081 nohup sh -c "cd '$ROOT/front/cate-client' && exec npm run dev" \
 for i in $(seq 1 60); do
   if curl -fsS http://localhost:8081/admin/ 2>/dev/null | grep -q '/admin/app.js' && \
      curl -fsS http://localhost:8081/api/foodWindow/allFoodWindow >/dev/null 2>&1; then
-    echo 'CATE 1.1: http://localhost:8081/  登录后从首页进入管理中心。'
+    echo 'CATE: http://localhost:8081/  登录后从首页进入管理中心。'
     exit 0
   fi
   sleep 1

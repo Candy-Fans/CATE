@@ -20,7 +20,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-/** Opt in only on the isolated 1.1.2 seed database. Each test rolls back its data. */
+/** Opt in only on an isolated database initialized with sql/cate.sql. Each test rolls back its data. */
 @SpringBootTest
 @AutoConfigureMockMvc(addFilters = false) // Skip servlet-only Druid metrics; SaInterceptor remains active.
 @Transactional

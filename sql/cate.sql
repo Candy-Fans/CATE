@@ -1,49 +1,12 @@
-/*
- Navicat Premium Data Transfer
-
- Source Server         : local-demo
- Source Server Type    : MySQL
- Source Server Version : 80031
- Source Host           : localhost:3306
- Source Schema         : cate
-
- Target Server Type    : MySQL
- Target Server Version : 80031
- File Encoding         : 65001
-
- Date: 28/05/2024 23:50:51
-*/
-
+-- CATE 1.1.4: import once into a NEW, empty cate_demo_v112 database.
+-- Includes nickname and seed data. Do not apply migrations after this file.
+USE `cate_demo_v112`;
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
 -- ----------------------------
--- Table structure for admin
--- ----------------------------
-DROP TABLE IF EXISTS `admin`;
-CREATE TABLE `admin`  (
-  `id` int NOT NULL AUTO_INCREMENT COMMENT '主键',
-  `name` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL DEFAULT '' COMMENT '账号，不可重复',
-  `password` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL DEFAULT '' COMMENT '密码，必填',
-  `phone_num` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL DEFAULT '' COMMENT '手机号码',
-  PRIMARY KEY (`id`) USING BTREE,
-  UNIQUE INDEX `name`(`name` ASC) USING BTREE COMMENT '管理的用户名，不可重复',
-  UNIQUE INDEX `phone_num`(`phone_num` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 3 CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '管理员' ROW_FORMAT = DYNAMIC;
-
--- ----------------------------
--- Records of admin
--- ----------------------------
--- 演示管理员 demo-admin / 123456，密码为 BCrypt 哈希
-INSERT INTO `admin` VALUES (1, 'demo-admin', '$2a$10$kHAFng7iEJII0cr80wEmi.iPAv/PLFe/GxxYc3PxelqjVFa01N9J2', '13800000000');
--- 演示账号：ops / 123456（运营角色），guest / 123456（只读角色）
-INSERT INTO `admin` VALUES (2, 'ops', '$2a$10$kHAFng7iEJII0cr80wEmi.iPAv/PLFe/GxxYc3PxelqjVFa01N9J2', '13900000001');
-INSERT INTO `admin` VALUES (3, 'guest', '$2a$10$kHAFng7iEJII0cr80wEmi.iPAv/PLFe/GxxYc3PxelqjVFa01N9J2', '13900000002');
-
--- ----------------------------
 -- Table structure for collect
 -- ----------------------------
-DROP TABLE IF EXISTS `collect`;
 CREATE TABLE `collect`  (
   `id` int NOT NULL AUTO_INCREMENT COMMENT '主键',
   `user_id` int NULL DEFAULT NULL COMMENT '用户id',
@@ -66,7 +29,6 @@ CREATE TABLE `collect`  (
 -- ----------------------------
 -- Table structure for comment
 -- ----------------------------
-DROP TABLE IF EXISTS `comment`;
 CREATE TABLE `comment`  (
   `id` int NOT NULL AUTO_INCREMENT COMMENT '主键',
   `user_id` int NULL DEFAULT NULL COMMENT '用户id',
@@ -96,34 +58,31 @@ CREATE TABLE `comment`  (
 -- ----------------------------
 -- Table structure for consumer
 -- ----------------------------
-DROP TABLE IF EXISTS `consumer`;
-CREATE TABLE `consumer`  (
-  `id` int NOT NULL AUTO_INCREMENT COMMENT '主键',
-  `username` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL COMMENT '账号',
-  `password` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL COMMENT '密码',
-  `sex` tinyint(1) NULL DEFAULT NULL COMMENT '性别（1男0女）',
-  `phone_num` char(15) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL COMMENT '电话',
-  `email` char(30) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '邮箱',
-  `birth` datetime NULL DEFAULT NULL COMMENT '生日',
-  `introduction` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '签名',
-  `location` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '地区',
-  `avator` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '头像',
-  `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
-  `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
-  PRIMARY KEY (`id`) USING BTREE,
-  UNIQUE INDEX `username`(`username` ASC) USING BTREE COMMENT '用户名不可重复',
-  UNIQUE INDEX `phoneNum`(`phone_num` ASC) USING BTREE COMMENT '手机号码不可重复'
-) ENGINE = InnoDB AUTO_INCREMENT = 52 CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '前端用户' ROW_FORMAT = DYNAMIC;
+CREATE TABLE `consumer` (
+  `id` int NOT NULL AUTO_INCREMENT COMMENT '用户ID',
+  `username` varchar(64) NOT NULL COMMENT '登录账号（不可修改）',
+  `nickname` varchar(32) NOT NULL COMMENT '公开昵称',
+  `password` varchar(255) NOT NULL COMMENT '密码哈希',
+  `avatar` varchar(255) NOT NULL DEFAULT '/img/user.jpg' COMMENT '头像',
+  `status` tinyint NOT NULL DEFAULT 0 COMMENT '0正常 1停用' CHECK (`status` IN (0,1)),
+  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_consumer_username` (`username`)
+) ENGINE = InnoDB AUTO_INCREMENT = 52 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '统一账号';
 
 -- ----------------------------
 -- Records of consumer
 -- ----------------------------
--- Intentionally empty: users should register their own local demo accounts.
+-- Demo only. All four accounts use 123456.
+INSERT INTO `consumer` (id,username,nickname,password) VALUES (1,'demo-admin','美食用户1','$2a$10$kHAFng7iEJII0cr80wEmi.iPAv/PLFe/GxxYc3PxelqjVFa01N9J2');
+INSERT INTO `consumer` (id,username,nickname,password) VALUES (2,'ops','美食用户2','$2a$10$kHAFng7iEJII0cr80wEmi.iPAv/PLFe/GxxYc3PxelqjVFa01N9J2');
+INSERT INTO `consumer` (id,username,nickname,password) VALUES (3,'guest','美食用户3','$2a$10$kHAFng7iEJII0cr80wEmi.iPAv/PLFe/GxxYc3PxelqjVFa01N9J2');
+INSERT INTO `consumer` (id,username,nickname,password) VALUES (4,'student','美食用户4','$2a$10$kHAFng7iEJII0cr80wEmi.iPAv/PLFe/GxxYc3PxelqjVFa01N9J2');
 
 -- ----------------------------
 -- Table structure for food
 -- ----------------------------
-DROP TABLE IF EXISTS `food`;
 CREATE TABLE `food`  (
   `id` int NOT NULL AUTO_INCREMENT COMMENT '主键',
   `food_window_id` int NULL DEFAULT NULL COMMENT '所属窗口id',
@@ -181,7 +140,6 @@ INSERT INTO `food` VALUES (193, 53, '东一胡辣汤-胡辣汤', '', '2024-05-24
 -- ----------------------------
 -- Table structure for food_list
 -- ----------------------------
-DROP TABLE IF EXISTS `food_list`;
 CREATE TABLE `food_list`  (
   `id` int NOT NULL AUTO_INCREMENT COMMENT '主键',
   `title` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '标题',
@@ -206,11 +164,10 @@ INSERT INTO `food_list` VALUES (97, '好吃的', '/img/foodListPic/1716001068360
 -- ----------------------------
 -- Table structure for food_window
 -- ----------------------------
-DROP TABLE IF EXISTS `food_window`;
 CREATE TABLE `food_window`  (
   `id` int NOT NULL AUTO_INCREMENT COMMENT '主键',
   `name` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '名称',
-  `sex` tinyint(1) NULL DEFAULT NULL COMMENT '所属餐厅（0东1西）',
+  `canteen_code` tinyint NOT NULL COMMENT '所属餐厅（0东1西）' CHECK (`canteen_code` IN (0,1)),
   `pic` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '图片',
   `introduction` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '简介',
   PRIMARY KEY (`id`) USING BTREE
@@ -245,7 +202,6 @@ INSERT INTO `food_window` VALUES (53, '东一胡辣汤', 0, '/img/foodWindowPic/
 -- ----------------------------
 -- Table structure for list_food
 -- ----------------------------
-DROP TABLE IF EXISTS `list_food`;
 CREATE TABLE `list_food`  (
   `id` int NOT NULL AUTO_INCREMENT COMMENT '主键',
   `food_id` int NULL DEFAULT NULL COMMENT '美食id',
@@ -278,7 +234,6 @@ INSERT INTO `list_food` VALUES (226, 188, 90);
 -- ----------------------------
 -- Table structure for mark
 -- ----------------------------
-DROP TABLE IF EXISTS `mark`;
 CREATE TABLE `mark`  (
   `id` int NOT NULL AUTO_INCREMENT COMMENT '主键',
   `consumer_id` int NOT NULL COMMENT '用户id',
@@ -309,7 +264,6 @@ CREATE TABLE `mark`  (
 -- ----------------------------
 -- RBAC：角色
 -- ----------------------------
-DROP TABLE IF EXISTS `role`;
 CREATE TABLE `role`  (
   `id` int NOT NULL AUTO_INCREMENT COMMENT '主键',
   `role_key` varchar(64) NOT NULL COMMENT '角色标识，如 super/operator/viewer',
@@ -324,7 +278,6 @@ CREATE TABLE `role`  (
 -- ----------------------------
 -- RBAC：菜单与按钮
 -- ----------------------------
-DROP TABLE IF EXISTS `menu`;
 CREATE TABLE `menu`  (
   `id` int NOT NULL AUTO_INCREMENT COMMENT '主键',
   `parent_id` int NOT NULL DEFAULT 0 COMMENT '父菜单，0为顶级',
@@ -343,22 +296,20 @@ CREATE TABLE `menu`  (
 ) ENGINE = InnoDB AUTO_INCREMENT = 100 CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '菜单权限' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- RBAC：管理员与角色
+-- RBAC：用户与角色
 -- ----------------------------
-DROP TABLE IF EXISTS `admin_role`;
-CREATE TABLE `admin_role`  (
-  `admin_id` int NOT NULL,
+CREATE TABLE `user_role`  (
+  `user_id` int NOT NULL,
   `role_id` int NOT NULL,
-  PRIMARY KEY (`admin_id`, `role_id`) USING BTREE,
+  PRIMARY KEY (`user_id`, `role_id`) USING BTREE,
   INDEX `idx_role`(`role_id` ASC) USING BTREE,
-  CONSTRAINT `fk_admin_role_admin` FOREIGN KEY (`admin_id`) REFERENCES `admin` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `fk_admin_role_role` FOREIGN KEY (`role_id`) REFERENCES `role` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '管理员角色关联' ROW_FORMAT = DYNAMIC;
+  CONSTRAINT `fk_user_role_user` FOREIGN KEY (`user_id`) REFERENCES `consumer` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fk_user_role_role` FOREIGN KEY (`role_id`) REFERENCES `role` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '用户角色关联' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- RBAC：角色与菜单
 -- ----------------------------
-DROP TABLE IF EXISTS `role_menu`;
 CREATE TABLE `role_menu`  (
   `role_id` int NOT NULL,
   `menu_id` int NOT NULL,
@@ -372,16 +323,17 @@ CREATE TABLE `role_menu`  (
 -- Records of role
 -- ----------------------------
 INSERT INTO `role` VALUES (1, 'super', '超级管理员', 0, '拥有全部权限', NOW());
-INSERT INTO `role` VALUES (2, 'operator', '运营', 0, '内容与用户运营，无系统管理', NOW());
+INSERT INTO `role` VALUES (2, 'operator', '运营', 0, '内容运营，无系统管理', NOW());
 INSERT INTO `role` VALUES (3, 'viewer', '只读管理员', 0, '只能查看列表', NOW());
+INSERT INTO `role` VALUES (4, 'user', '普通用户', 0, '注册用户基础角色', NOW());
 
 -- ----------------------------
 -- Records of menu（M目录 C菜单 F按钮）
 -- ----------------------------
-INSERT INTO `menu` VALUES (1, 0, '系统首页', 'C', '/Info', 'InfoPage', 'el-icon-zoom-out', '', 1, 0, 0, NOW());
-INSERT INTO `menu` VALUES (2, 0, '用户管理', 'C', '/Consumer', 'ConsumerPage', 'el-icon-star-off', 'consumer:list', 2, 0, 0, NOW());
+INSERT INTO `menu` VALUES (1, 0, '工作台', 'C', '/Info', 'InfoPage', 'el-icon-zoom-out', '', 1, 0, 0, NOW());
+INSERT INTO `menu` VALUES (2, 9, '用户管理', 'C', '/Consumer', 'ConsumerPage', 'el-icon-star-off', 'consumer:list', 1, 0, 0, NOW());
 INSERT INTO `menu` VALUES (3, 0, '窗口管理', 'C', '/FoodWindow', 'FoodWindowPage', 'el-icon-document', 'foodWindow:list', 3, 0, 0, NOW());
-INSERT INTO `menu` VALUES (4, 0, '美食管理', 'C', '/Food', 'FoodPage', 'el-icon-food', 'food:list', 4, 0, 0, NOW());
+INSERT INTO `menu` VALUES (4, 0, '菜品管理', 'C', '/Food', 'FoodPage', 'el-icon-food', 'food:list', 4, 0, 0, NOW());
 INSERT INTO `menu` VALUES (5, 0, '美食合集', 'C', '/FoodList', 'FoodListPage', 'el-icon-bell', 'foodList:list', 5, 0, 0, NOW());
 INSERT INTO `menu` VALUES (6, 0, '合集内容', 'C', '/ListFood', 'ListFoodPage', 'el-icon-menu', 'listFood:list', 6, 0, 0, NOW());
 INSERT INTO `menu` VALUES (7, 0, '收藏管理', 'C', '/Collect', 'CollectPage', 'el-icon-star-on', 'collect:list', 7, 0, 0, NOW());
@@ -416,16 +368,14 @@ INSERT INTO `menu` VALUES (34, 11, '菜单新增', 'F', '', '', '', 'menu:add', 
 INSERT INTO `menu` VALUES (35, 11, '菜单编辑', 'F', '', '', '', 'menu:edit', 2, 0, 0, NOW());
 INSERT INTO `menu` VALUES (36, 11, '菜单删除', 'F', '', '', '', 'menu:remove', 3, 0, 0, NOW());
 INSERT INTO `menu` VALUES (37, 7, '收藏删除', 'F', '', '', '', 'collect:remove', 1, 0, 0, NOW());
-INSERT INTO `menu` VALUES (38, 9, '管理员管理', 'C', '/Admin', 'AdminPage', 'el-icon-s-custom', 'admin:list', 1, 0, 0, NOW());
-INSERT INTO `menu` VALUES (39, 38, '管理员新增', 'F', '', '', '', 'admin:add', 1, 0, 0, NOW());
-INSERT INTO `menu` VALUES (40, 38, '管理员编辑', 'F', '', '', '', 'admin:edit', 2, 0, 0, NOW());
-INSERT INTO `menu` VALUES (41, 38, '管理员删除', 'F', '', '', '', 'admin:remove', 3, 0, 0, NOW());
-INSERT INTO `menu` VALUES (42, 38, '分配角色', 'F', '', '', '', 'admin:role', 4, 0, 0, NOW());
+INSERT INTO `menu` VALUES (38, 1, '进入管理中心', 'F', '', '', '', 'admin:access', 1, 0, 0, NOW());
+INSERT INTO `menu` VALUES (39, 2, '分配角色', 'F', '', '', '', 'consumer:role', 3, 0, 0, NOW());
+INSERT INTO `menu` VALUES (40, 2, '账号状态', 'F', '', '', '', 'consumer:status', 4, 0, 0, NOW());
 
 -- ----------------------------
--- Records of admin_role：演示管理员先给超级管理员
+-- Records of user_role：所有账号拥有普通用户角色
 -- ----------------------------
-INSERT INTO `admin_role` VALUES (1, 1), (2, 2), (3, 3);
+INSERT INTO `user_role` VALUES (1, 4), (2, 4), (3, 4), (4, 4), (1, 1), (2, 2), (3, 3);
 
 -- ----------------------------
 -- Records of role_menu：运营（业务菜单 + 写权限，无系统管理）
@@ -438,5 +388,7 @@ INSERT INTO `role_menu` VALUES (2, 14), (2, 15), (2, 16), (2, 17), (2, 18), (2, 
 -- Records of role_menu：只读（只有列表菜单，靠 C 行的 list 权限看数据）
 -- ----------------------------
 INSERT INTO `role_menu` VALUES (3, 1), (3, 3), (3, 4), (3, 5), (3, 6), (3, 7), (3, 8);
+
+INSERT INTO `role_menu` VALUES (2, 38), (3, 38);
 
 SET FOREIGN_KEY_CHECKS = 1;

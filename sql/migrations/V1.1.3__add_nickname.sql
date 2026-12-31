@@ -1,4 +1,4 @@
--- CATE 1.1.2 → 1.1.3. Run after cate-v112.sql, or once on a 1.1.2 volume.
+-- CATE 1.1.2 → 1.1.3: upgrade existing 1.1.2 databases only, not fresh installs.
 -- Repeatable: do not reset chosen nicknames, login names, IDs or timestamps.
 USE `cate_demo_v112`;
 SET NAMES utf8mb4;

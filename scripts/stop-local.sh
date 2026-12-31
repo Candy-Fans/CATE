@@ -1,6 +1,6 @@
 #!/bin/bash
 # 只停止本项目本机开发服务；Docker 版请使用 docker compose down。
-ROOT="$(cd "$(dirname "$0")" && pwd -P)"
+ROOT="$(cd "$(dirname "$0")/.." && pwd -P)"
 
 stop_local() {
   local port="$1" expected="$ROOT/$2" pid cwd

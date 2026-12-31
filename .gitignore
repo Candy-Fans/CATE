@@ -25,8 +25,24 @@ coverage/
 cate-server/avatorImages/*
 !cate-server/avatorImages/.gitkeep
 
-# Superpowers 进度
+cate-server/food/
+cate-server/mv/
+# New uploads use 32-character UUID filenames.
+cate-server/img/*/????????????????????????????????.*
+
+# Local development notes
 .superpowers/
+docs/superpowers/
+
+# Local dumps and credentials
+*.sql
+!/sql/cate.sql
+!/sql/migrations/V*__*.sql
+*.sql.gz
+*.sql.bak
+*.pem
+*.p12
+*.jks
 
 # OS
 .DS_Store
